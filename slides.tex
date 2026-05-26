@@ -1,0 +1,180 @@
+% Beamer presentation generated from HackMD outline
+\documentclass{beamer}
+\usetheme{Madrid}
+\title{Quantum Computation}
+\subtitle{From Classical Foundations to HPC Integration}
+\author{Chunyulin}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\section{Course Outline}
+\begin{frame}{Course Outline}
+\begin{tabular}{|c|p{8cm}|}\hline
+Module & Topic \\
+\hline
+1 & Foundations of Computation — the Feynman Perspective \\
+2 & From Classical to Quantum Information & Simulation \\
+3 & Qubits & Quantum Gates \\
+4 & Major Applications: QFT, QPE, Optimization, Simulation \\
+5 & QC–HPC Integration: Recent Developments \\
+\hline
+\end{tabular}
+\end{frame}
+
+\section{Module 1 – Foundations of Computation}
+\begin{frame}{What Is Computation?}
+\begin{itemize}
+  \item "What kind of computer are we going to use to simulate physics?" — Richard P. Feynman, 1981
+  \item Computation = physical process; information must be encoded in physical states
+  \item Classical bits (0/1) vs quantum reversibility (unitarity)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reversibility & Thermodynamics}
+\begin{itemize}
+  \item Landauer's Principle (1961): Erasing 1 bit dissipates ≥ $k_B T \ln 2$ energy
+  \item Bennett's Reversible Computing (1973): Any computation can be made thermodynamically reversible
+  \item Quantum mechanics is inherently reversible → path to energy‑efficient computation
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Limits of Classical Computation}
+\begin{itemize}
+  \item Church–Turing Thesis defines what is computable
+  \item Complexity classes (P, NP, NP‑hard) – some problems are intractable
+  \item Simulating quantum systems costs exponential resources (Feynman provocation)
+\end{itemize}
+\end{frame}
+
+\section{Module 2 – Transition to Quantum Information & Simulation}
+\begin{frame}{Why Quantum Computation?}
+\begin{enumerate}
+  \item Simulation – efficient quantum system simulation (Feynman)
+  \item Cryptography – Shor's algorithm breaks RSA, QKD provides security
+  \item Search & Optimization – Grover's quadratic speedup
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Classical vs Quantum Simulation}
+\begin{tabular}{|l|c|c|}\hline
+ & Classical Simulation & Quantum Simulation \\
+\hline
+State space & $n$ bits → $n$ parameters & $n$ qubits → $2^n$ amplitudes \\
+Cost & Exponential in system size & Polynomial for many quantum problems \\
+Target & Deterministic, discrete & Many‑body physics, chemistry, QFT \\
+Hardware & CPU/GPU clusters & Quantum processors \\
+\hline
+\end{tabular}
+\end{frame}
+
+\section{Module 3 – Qubits & Quantum Gates}
+\begin{frame}{Physical Qubit Implementations}
+\begin{tabular}{|l|l|l|}\hline
+Platform & Qubit encoding & Typical coherence time \\
+\hline
+Superconducting circuits & Energy levels of Josephson junction & ~100 µs \\
+Trapped ions & Electronic states of ions & Seconds‑minutes \\
+Photonic & Polarization or path & Room‑temp, fragile \\
+Spin qubits & Electron/nuclear spin & ms‑seconds \\
+Topological & Non‑Abelian anyons & Theoretically very long \\
+\hline
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Bloch Sphere Representation}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{example_bloch.png}
+\end{center}
+\[ |\psi\rangle = \cos\frac{\theta}{2}|0\rangle + e^{i\phi}\sin\frac{\theta}{2}|1\rangle \]
+\end{frame}
+
+\begin{frame}{Single‑Qubit Gates}
+\begin{tabular}{|c|c|c|c|}\hline
+Gate & Symbol & Matrix & Effect \\
+\hline
+Hadamard & $H$ & $\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ & Creates superposition \\
+Pauli‑X & $X$ & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ & Bit flip \\
+Pauli‑Z & $Z$ & $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ & Phase flip \\
+Phase (S) & $S$ & $\begin{pmatrix}1&0\\0&i\end{pmatrix}$ & $90°$ phase rotation \\
+T gate & $T$ & $\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$ & $45°$ phase rotation \\
+\hline
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Two‑Qubit Gates – CNOT}
+CNOT implements $|c\rangle|t\rangle \rightarrow |c\rangle|t\oplus c\rangle$.
+\[ \text{CNOT}=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix} \]
+Creates Bell states when combined with Hadamard.
+\end{frame}
+
+\section{Module 4 – Major Applications}
+\begin{frame}{Quantum Fourier Transform (QFT)}
+\[ \text{QFT}|j\rangle = \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1} e^{2\pi i jk/N}|k\rangle \]
+Operates on $n=\log_2 N$ qubits, circuit depth $O(n^2)$. Used inside QPE and Shor.
+\end{frame}
+
+\begin{frame}{Quantum Phase Estimation (QPE)}
+Goal: Estimate eigenphase $\varphi$ of unitary $U$.
+Steps: Hadamard ancillas → controlled $U^{2^k}$ → inverse QFT → measure.
+Precision $n$ ancilla qubits → $\varphi$ to $n$ bits.
+\end{frame}
+
+\begin{frame}{Shor's Factoring Algorithm}
+\begin{itemize}
+  \item Reduces factoring to period finding.
+  \item Quantum period finding via QPE/QFT gives polynomial runtime $O((\log N)^3)$.
+  \item Threat to RSA – motivates post‑quantum cryptography.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Grover's Search}
+Quadratic speedup: $O(\sqrt{N})$ queries vs $O(N)$ classically.
+Uses oracle + diffusion operator to amplify marked state.
+Applications: combinatorial optimization, cryptanalysis.
+\end{frame}
+
+\begin{frame}{Variational Quantum Algorithms}
+\begin{itemize}
+  \item VQE – hybrid loop to find ground‑state energies.
+  \item QAOA – approximate solutions to combinatorial problems.
+\end{itemize}
+\end{frame}
+
+\section{Module 5 – QC–HPC Integration}
+\begin{frame}{Hybrid Architecture}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{example_hybrid.png}
+\end{center}
+Classical HPC handles preprocessing, optimization, error mitigation; QPU provides quantum subroutines.
+\end{frame}
+
+\begin{frame}{Error Mitigation (Near‑Term)}
+Techniques: Zero‑Noise Extrapolation, Probabilistic Error Cancellation, Symmetry Verification, Clifford Data Regression, Dynamical Decoupling.
+\end{frame}
+
+\begin{frame}{Recent Hardware – Google Willow (2024)}
+\begin{itemize}
+  \item 105 physical qubits, first below‑threshold error correction.
+  \item Surface code distances $d=3,5,7$; logical error rate < physical.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Programming Frameworks}
+\begin{itemize}
+  \item Qiskit, Cirq, PennyLane, Braket, CUDA‑Q.
+  \item CUDA‑Q integrates GPU and QPU for HPC workloads.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Takeaways}
+\begin{itemize}
+  \item Quantum computing is a co‑processor for specific tasks.
+  \item Major algorithms: QFT, QPE, Shor, Grover, VQE, QAOA.
+  \item Integration with HPC and error mitigation are active research areas.
+\end{itemize}
+\end{frame}
+
+\end{document}
