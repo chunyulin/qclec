@@ -1,210 +1,158 @@
-This Markdown specification is designed for use with slide generation tools (like Marp, Pandoc, or Reveal.js). It follows a professional, academic aesthetic suitable for a graduate-level physics lecture.
+**MARP Slide Deck – Module 3 : Quantum Algorithms & Applications**  
+*(Graduate Course – Foundations of Quantum Computing)*  
 
-```markdown
----
-marp: true
-theme: uncover
-class: invert
-paginate: true
-backgroundColor: #0d1117
-style: |
-  section {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    text-align: left;
-    justify-content: flex-start;
-  }
-  h1 { color: #58a6ff; }
-  h2 { color: #79c0ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
-  h3 { color: #ff7b72; }
-  code { background-color: #161b22; color: #d2a8ff; }
-  blockquote { 
-    background: #161b22; 
-    border-left: 5px solid #58a6ff; 
-    padding: 10px; 
-    font-style: italic;
-  }
-  table { width: 100%; font-size: 0.7em; }
-  footer { font-size: 0.5em; color: #8b949e; }
----
+---  
 
-# Module 3: Key Algorithms
-## "Where the Magic Happens"
-**Quantum Computing for Scientists**
-*Graduate-level Lecture Series*
+## 1️⃣ Why Quantum Algorithms Work  
+- **Qubit superposition** \( |\psi\rangle=\sum_{x}\alpha_x|x\rangle,\;\sum|\alpha_x|^2=1 \)  
+- **Unitary evolution** → interference of amplitudes  
+- **Constructive / destructive interference** engineered by circuits → algorithmic gain (not faster clocks)  
+- **Milestones**  
+  - **Deutsch‑Jozsa** (1992) – first exponential query‑complexity separation  
+  - **Simon** (1994) – exponential speed‑up in black‑box model  
+  - **Shor** (1994) – polynomial‑time factoring, shattered “hard‑for‑all‑computers” belief  
+  - **Grover** (1996) – quadratic speed‑up for unstructured search  
 
----
+---  
 
-## 1. The Quantum Algorithm Blueprint
-### The Universal Paradigm
+## 2️⃣ Quantum Fourier Transform (QFT)  
+- **Definition** \( \operatorname{QFT}_N|x\rangle=\frac{1}{\sqrt N}\sum_{y=0}^{N-1}e^{2\pi i xy/N}|y\rangle,\;N=2^n \)  
+- **Circuit** – cascade of Hadamard + controlled‑phase \(R_k=e^{2\pi i/2^k}\) rotations (depth \(O(n^2)\)).  
+- **Key property** – maps periodic superpositions to peaks at multiples of \(N/r\).  
+- **Complexity** – Classical FFT \(O(N\log N)\) vs. QFT \(O(n^2)\) gates.  
 
-- **Oracle Model:** Black-box unitary $U_f|x\rangle|y\rangle = |x\rangle|y \oplus f(x)\rangle$
-- **Phase Kick-back:** Query registers acquire phase $(-1)^{f(x)}$ for interference.
-- **Interference:** Constructive (answer) vs. Destructive (noise/wrong answers).
-- **Amplitude Amplification:** Rotating state vectors toward the "good" subspace.
-- **Classical Post-processing:** Using Euclidean algorithms or Continued Fractions to extract results.
+![](https://upload.wikimedia.org/wikipedia/commons/6/6e/Quantum_Fourier_transform_circuit.png)  
 
-> **Intuition:** Prepare a global superposition, query once, and engineer interference so that only the correct answer survives measurement.
+---  
 
----
+## 3️⃣ Period‑Finding & Quantum Phase Estimation (QPE)  
 
-## 2. Deutsch-Jozsa (DJ)
-### The Complexity Prototype
+### 3.1 Period‑Finding (Shor)  
+1. Prepare \(\frac1{\sqrt Q}\sum_{x=0}^{Q-1}|x\rangle|0\rangle\)  
+2. Apply modular‑exponentiation \(U_f\) → \(|x\rangle|a^x\bmod N\rangle\)  
+3. QFT on first register → measurement gives \(y\approx s/r\)  
+4. Continued‑fraction post‑processing → order \(r\)  
 
-**The Problem:**
-Decide if $f: \{0,1\}^n \to \{0,1\}$ is **Constant** or **Balanced** using exactly **one** query.
+### 3.2 Phase‑Estimation Circuit  
+1. Ancilla \(|0\rangle^{\otimes t}\) → Hadamards  
+2. Controlled‑\(U^{2^j}\) for each ancilla \(j\)  
+3. Inverse QFT on ancilla → binary estimate of \(\phi\) (error \(<2^{-t}\))  
 
-**The Circuit ($n+1$ qubits):**
-```text
-|0⟩^⊗n ──H───┬───U_f───┬───H─── [Measure]
-            │         │
-|1⟩    ──H──┴─────────┴───────── (Phase Kick-back)
-```
+![](https://upload.wikimedia.org/wikipedia/commons/4/43/Quantum_phase_estimation_circuit.png)  
 
-**Mathematical Result:**
-Measuring $|0\dots0\rangle$ $\iff$ $f$ is constant.
-Otherwise, $f$ is balanced.
+---  
 
-**Complexity Gap:**
-- **Classical:** $\Theta(2^{n-1}+1)$ queries (Worst case)
-- **Quantum:** $1$ query, $O(n)$ gates
+## 4️⃣ Deutsch‑Jozsa (DJ) Algorithm  
+- **Goal**: Decide if oracle \(f\) is *constant* or *balanced*.  
+- **Classical queries**: \(2^{n-1}+1\) (worst case)  
+- **Quantum queries**: **1**  
+- **Circuit**: \(H^{\otimes n}\) → oracle \(U_f\) → \(H^{\otimes n}\) → measure  
+- **Intuition** – *phase‑kick‑back* creates global constructive/destructive interference.  
 
----
+---  
 
-## 3. Bernstein-Vazirani (BV)
-### Hiding a Secret
+## 5️⃣ Simon’s Algorithm  
+- **Problem**: Find hidden string \(s\) s.t. \(f(x)=f(y)\iff y=x\oplus s\).  
+- **Classical**: \(\Theta(2^{n/2})\) queries  
+- **Quantum**: \(O(n)\) queries  
+- **Steps**  
+  1. Superposition \(\sum_x|x\rangle|f(x)\rangle\)  
+  2. Measure second register → collapse to \(|x\rangle+|x\oplus s\rangle\)  
+  3. Hadamards on first register → obtain \(y\) with \(y\cdot s=0\) (mod 2)  
+  4. Repeat \(n\) times → solve linear system for \(s\)  
 
-**The Problem:**
-Find an unknown $n$-bit string $s$ hidden in an oracle:
-$$U_f|x\rangle|y\rangle = |x\rangle|y \oplus (s \cdot x)\rangle$$
+---  
 
-**The Quantum Advantage:**
-While a classical computer requires $n$ queries (one for each bit), the BV algorithm extracts the entire string $s$ in **one single query**.
+## 6️⃣ Shor’s Factoring Algorithm  
 
-**Mechanism:**
-The circuit is identical to DJ, but the phase kick-back maps the state directly to $|s\rangle$ upon measurement.
+| Component | Details |
+|-----------|---------|
+| **Classical reduction** | From order‑finding to \(\gcd\bigl(a^{r/2}\pm1,\,N\bigr)\) (Eq. 2). |
+| **Quantum sub‑routine** | Order‑finding via QPE (Section 3). |
+| **High‑level circuit** | \(\displaystyle\begin{aligned}&|0\rangle^{\otimes t}\xrightarrow{H}&\bullet&\bullet&\dots&\bullet&\xrightarrow{\text{IQFT}}\\ &|1\rangle^{\otimes n}&U_a&U_a^2&\dots&U_a^{2^{t-1}}&\end{aligned}\) |
+| **Resources** | Gate count \(O((\log N)^3)\); logical qubits \(2\lceil\log N\rceil+O(1)\). |
+| **Practical estimate** – 2048‑bit RSA requires ≈ 20 M physical qubits (surface‑code)【9】. |
 
----
+![](https://upload.wikimedia.org/wikipedia/commons/6/66/Shor%27s_algorithm_circuit.png)  
 
-## 4. Quantum Fourier Transform (QFT)
-### The Engine of Periodicity
+---  
 
-**Definition:**
-For $N = 2^n$:
-$$\text{QFT}_N|x\rangle = \frac{1}{\sqrt{N}}\sum_{y=0}^{N-1} e^{2\pi i xy/N}|y\rangle$$
+## 7️⃣ Grover’s Unstructured Search  
 
-**Key Metrics:**
-- **Gate Count:** $O(n^2)$
-- **Depth:** $O(n)$
-- **Circuitry:** Hadamard gates + Controlled-phase rotations $R_k$ + Bit-reversal (SWAP) network.
+- **Oracle** \(O_f\) flips phase of marked state \(|x_0\rangle\).  
+- **Diffusion operator** \(D=2|\psi\rangle\langle\psi|-I\) (inversion about the mean).  
+- **Grover iterate** \(G=DO_f\).  
+- **Iterations** \(k\approx\frac{\pi}{4}\sqrt{N}\) → success \(>0.99\).  
+- **Complexity** Query \(O(\sqrt N)\) (optimal); depth \(O(\sqrt N\log N)\).  
 
-**Core Roles:**
-1. **Period-finding** (The heart of Shor's)
-2. **Phase Estimation** (The heart of HHL)
+![](https://upload.wikimedia.org/wikipedia/commons/4/49/Grover_algorithm_circuit.png)  
 
----
+---  
 
-## 5. Shor’s Algorithm
-### Breaking RSA via Period Finding
+## 8️⃣ Quantum Chemistry & Linear‑Algebra  
 
-**The Strategy:**
-Reduce factoring to **Order Finding**.
-1. Find $r$ such that $a^r \equiv 1 \pmod N$.
-2. Use $\gcd(a^{r/2} \pm 1, N)$ to extract factors.
+### 8.1 Variational Quantum Eigensolver (VQE)  
+- **Goal**: Minimise \(E(\theta)=\langle\psi(\theta)|H|\psi(\theta)\rangle\).  
+- **Ansatz** – UCCSD or hardware‑efficient ladders.  
+- **Hybrid loop** – Classical optimiser updates \(\theta\); quantum device measures Pauli expectations.  
 
-**The Quantum Subroutine:**
-Apply $U_a|x\rangle = |ax \pmod N\rangle$ to a superposition, then use **QFT** to extract the period $r$ from the phase.
+### 8.2 HHL – Solving Linear Systems  
+- **Problem**: Prepare \(|x\rangle\propto A^{-1}|b\rangle\).  
+- **Cost** \(O(\kappa^{2}\log N\,\epsilon^{-1})\) (condition number \(\kappa\)).  
+- **Core sub‑routines** – QPE on \(e^{iAt}\), controlled rotations, uncomputation.  
 
-**Complexity:**
-- **Quantum:** $O((\log N)^3)$ (Polylogarithmic)
-- **Classical:** Exponential (General Number Field Sieve)
+---  
 
----
+## 9️⃣ Quantum Optimisation & Machine Learning  
 
-## 6. Grover’s Search
-### Amplitude Amplification
+### 9.1 QAOA (Quantum Approximate Optimisation Algorithm)  
+- **Ansatz** \(|\psi(\boldsymbol\gamma,\boldsymbol\beta)\rangle=\prod_{p=1}^{P}e^{-i\beta_p B}e^{-i\gamma_p C}|+\rangle^{\otimes n}\)  
+- **Cost Hamiltonian** \(C\) encodes problem (e.g. Max‑Cut).  
+- **Mixing Hamiltonian** \(B=\sum_j X_j\).  
+- **Classical optimiser** tunes \(\gamma,\beta\) to maximise \(\langle C\rangle\).  
 
-**The Problem:**
-Search an unsorted database of $N=2^n$ items for a marked element $x^*$.
+### 9.2 Quantum Kernel Methods  
+- **Feature map** \(|\phi(x)\rangle = U_\Phi(x)|0\rangle^{\otimes n}\)  
+- **Kernel** \(K(x,x') = |\langle\phi(x)|\phi(x')\rangle|^{2}\) (Eq. 3)  
+- **Training** – Classical SVM uses quantum‑computed kernel matrix.  
 
-**The Iteration ($G$):**
-$$G = (2|\psi\rangle\langle\psi| - I)U_f$$
-*Geometric Interpretation:* Each step rotates the state vector toward the solution $|x^*\rangle$.
+![](https://upload.wikimedia.org/wikipedia/commons/1/16/QAOA_circuit.png)  
 
-**Performance:**
-- **Quantum Complexity:** $\Theta(\sqrt{N})$
-- **Classical Complexity:** $\Theta(N)$
-- **Optimality:** Proven optimal for unstructured search.
+---  
 
----
+## 🔟 Synthesis & Outlook  
 
-## 7. Quantum Phase Estimation (QPE)
-### Estimating Unitary Eigenvalues
+| Resource | Primitive | Representative Algorithm | Typical Domain |
+|----------|-----------|--------------------------|----------------|
+| **Interference** | Phase‑kick‑back + QFT | Shor (factoring, DL) | Cryptanalysis, simulation |
+| **Amplitude amplification** | Grover diffusion | Grover search | Database, symmetric‑cipher analysis |
+| **Variational hybrid** | Parameterised circuits + optimiser | VQE, QAOA, quantum kernels | Chemistry, optimisation, ML |
+| **Quantum linear algebra** | QPE + controlled rotations | HHL | PDE solving, ML subroutines |
+| **Fault‑tolerant scaling** | Surface‑code + magic‑state distillation | All FTQC algorithms | Long‑term scalable quantum computing |
 
-**Goal:**
-Given $U|u\rangle = e^{2\pi i \phi}|u\rangle$, find $\phi$ to $t$ bits of precision.
+**Take‑away** – Master the **small set of primitives** (QFT, controlled‑unitaries, reflections) and combine them with problem‑specific structure (periodicity, sparsity, locality) to craft new quantum algorithms for emerging fields (Monte‑Carlo, finance optimisation, quantum‑native RL).  
 
-**The Workflow:**
-1. **Superposition:** Hadamard on counting register.
-2. **Phase Encoding:** Controlled-$U^{2^j}$ operations.
-3. **Inverse QFT:** Convert phase information into computational basis.
-4. **Measurement:** Direct readout of binary expansion of $\phi$.
+---  
 
-**Applications:**
-- Hamiltonian Simulation
-- Order-finding
-- HHL Algorithm
+## 📚 References  
 
----
+1. Shor, P. W. *Polynomial‑Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer.* SIAM J. Comput. 26, 1484–1509 (1997).  
+2. Grover, L. K. *A fast quantum mechanical algorithm for database search.* Phys. Rev. Lett. 79, 325–328 (1997).  
+3. Nielsen, M. A., & Chuang, I. L. *Quantum Computation and Quantum Information* (10th ed., 2020), §10.5.  
+4. Deutsch, D. *Quantum theory, the Church‑Turing principle and the universal quantum computer.* Proc. R. Soc. A 400, 97–117 (1985).  
+5. Jozsa, R. *Quantum algorithms and the Fourier transform.* Proc. R. Soc. A 449, 567–579 (1995).  
+6. Simon, D. R. *On the power of quantum computation.* Proc. 35th FOCS (1994).  
+7. Kitaev, A. Y. *Quantum measurements and the Abelian stabilizer problem.* arXiv:quant‑ph/9508027 (1995).  
+8. Brassard, G., et al. *Quantum Amplitude Amplification and Estimation.* (2002).  
+9. Gidney, C., & Ekerå, M. *How to factor 2048‑bit RSA integers in 8 h using 20 M noisy qubits.* Quantum 5, 507 (2021).  
+10. NIST PQC Standardisation – https://csrc.nist.gov/Projects/post-quantum-cryptography  
+11. Peruzzo, A. et al. *A variational eigenvalue solver on a photonic quantum processor.* Nat. Chem. 6, 842–846 (2014).  
+12. O’Malley, D. J. et al. *Quantum computational chemistry.* Rev. Mod. Phys. 92, 015003 (2020).  
+13. Harrow, A. W., Hassidim, A., & Lloyd, S. *Quantum algorithm for linear systems of equations.* Phys. Rev. Lett. 103, 150502 (2009).  
+14. Farhi, E., Goldstone, J., & Gutmann, S. *A Quantum Approximate Optimization Algorithm.* arXiv:1411.4028 (2014).  
+15. Havlíček, V. et al. *Supervised learning with quantum‑enhanced feature spaces.* Nature 567, 209‑212 (2019).  
+16. Preskill, J. *Quantum Computing in the NISQ era and beyond.* Quantum 2, 79 (2018).  
 
-## 8. HHL Algorithm
-### Solving Linear Systems ($Ax = b$)
+---  
 
-**The Goal:**
-Prepare a state proportional to $A^{-1}|b\rangle$ for a sparse, Hermitian matrix $A$.
-
-**The Pipeline:**
-1. **State Prep:** Encode $|b\rangle$ into qubits.
-2. **QPE:** Extract eigenvalues $\lambda_j$.
-3. **Conditional Rotation:** Rotate ancilla by $\theta \propto 1/\lambda_j$.
-4. **Uncompute & Measure:** Post-select on ancilla $|1\rangle$.
-
-**Constraint Warning:**
-- Result is a **quantum state**, not the vector itself.
-- Efficiency depends on the **condition number** $\kappa$.
-
----
-
-## 9. Comparative Summary
-
-| Algorithm | Core Primitive | Speed-up | Resource |
-| :--- | :--- | :--- | :--- |
-| **DJ** | Interference | Exponential | $n+1$ |
-| **BV** | Phase Extraction | Linear ($n$) | $n+1$ |
-| **Shor** | QFT / Periodicity | Exponential | $\approx 2\log N$ |
-| **Grover** | Amplitude Amp. | Quadratic ($\sqrt{N}$) | $n+1$ |
-| **HHL** | QPE / Rotation | Polylog | $O(\log N) + \text{anc}$ |
-
----
-
-## 10. Lab Roadmap
-### Weekly Hands-On Exercises
-
-- **W3.1:** Implement **DJ** in Qiskit ($n=4$).
-- **W3.2:** Extract secret string $s$ via **BV**.
-- **W3.3:** Build **QFT**; verify fidelity $\geq 0.99$.
-- **W3.4:** Simulate **Shor's** order-finding for $N=15$.
-- **W3.5:** Explore **Grover** iteration scaling.
-- **W3.6:** **QPE** of $R_z(\pi/5)$ to 5-bit precision.
-- **W3.7:** **HHL** on a $4 \times 4$ Laplacian matrix.
-
----
-
-## Closing Thought
-
-> "All quantum algorithms share a single blueprint: **prepare a global superposition, encode the problem in a phase, and design interference that isolates the answer.**"
-
-**Next Week:** Quantum Error Correction & Noise Mitigation.
-
----
-*Prepared for "Quantum Computing for Scientists" (Spring 2026)*
-```
+*The slides are ready for import into any MARP‑compatible presentation tool.*
