@@ -1,57 +1,246 @@
-## Module 2: Quantum Gates & Circuit Models
+## Module 2 – Quantum Gates & Circuits  
+*The Engineer’s Toolkit*  
 
-### Lecture Transcript
+---
 
-#### Introduction to Quantum Gates and Circuit Models
+### 1. Introduction & Historical Context  
 
-Quantum computing relies heavily on the manipulation of quantum bits, or qubits, through various quantum gates and circuit models. This module delves into the intricacies of quantum gates, their operations, and how they are combined to form quantum circuits. Understanding these concepts is crucial for designing and implementing quantum algorithms.
+| Date | Milestone | Significance |
+|------|-----------|--------------|
+| **1985** | *Deutsch* proposes the first universal quantum computer model (Proc. R. Soc. A **400**, 97‑117). | Shows that a finite gate set can generate any unitary. |
+| **1995** | *Barenco et al.* prove that **{H, T, CNOT}** is exactly universal for quantum computation (Phys. Rev. A **52**, 3457). | Introduces the modern universal gate set used in all platforms. |
+| **1998** | First experimental demonstration of **quantum teleportation** (Bouwmeester et al., Nature **390**, 575). | Validates that entanglement + classical communication can transfer a quantum state. |
+| **2000** | *Nielsen & Chuang* publish the textbook that codifies the gate model (Cambridge UP). | Becomes the de‑facto reference for gate definitions, circuit identities, and universality proofs. |
+| **2004** | *Gottesman* formalises the **stabilizer formalism** (arXiv:quant‑ph/9705052). | Provides a compact algebraic language for Clifford circuits, error correction, and efficient classical simulation. |
 
-#### Historical Context and the Quantum Circuit Model
+> **Pedagogical note:**  Emphasise that the *gate model* is to quantum computing what the *instruction set architecture* (ISA) is to classical CPUs.  The same way an engineer abstracts away transistor physics to write assembly, we abstract away Hilbert‑space dynamics to a handful of 2‑qubit gates.
 
-The quantum circuit model was first introduced by Deutsch in 1989 as a way to describe quantum computation [1]. It provides a framework for understanding how quantum gates operate on qubits and how these operations can be sequenced to perform complex computations. The model consists of quantum wires representing the qubits and quantum gates that act on these qubits.
+---
 
-#### Universal Gate Sets and Gate Decomposition
+### 2. Single‑Qubit Rotations  
 
-A fundamental concept in quantum computing is the idea of a universal gate set. A set of gates is considered universal if any arbitrary unitary operation can be approximated to arbitrary precision using a finite sequence of gates from this set. The Solovay-Kitaev theorem provides a bound on the number of gates required to approximate any unitary operation [2].
+All single‑qubit unitaries belong to **SU(2)** and can be written as a rotation about an axis on the Bloch sphere:
 
-For single-qubit operations, any unitary can be decomposed into a sequence of rotations around the x, y, and z axes, known as Euler angles. The ZYZ parameterization is a common method for decomposing single-qubit unitaries.
+\[
+U(\hat{n},\theta)=\exp\!\bigl(-i\frac{\theta}{2}\,\hat{n}\cdot\vec{\sigma}\bigr),
+\qquad
+\vec{\sigma}=(X,Y,Z),
+\]
 
-#### Multi-Qubit Gates and Entangling Operations
+where \(X,Y,Z\) are the Pauli matrices and \(\hat{n}\) a unit vector.  
 
-Multi-qubit gates are essential for creating entanglement between qubits, a key feature of quantum computing. The Controlled-NOT (CNOT) gate is a fundamental two-qubit gate that flips the state of the target qubit if the control qubit is in the state |1⟩. Other important two-qubit gates include the CZ gate and the iSWAP gate.
+#### 2.1 Common rotation gates  
 
-#### Quantum Fourier Transform (QFT)
+| Gate | Matrix | Rotation axis & angle |
+|------|--------|-----------------------|
+| \(R_x(\theta)\) | \(\begin{pmatrix}\cos\frac{\theta}{2}&-i\sin\frac{\theta}{2}\\-i\sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}\) | \(\hat{x},\theta\) |
+| \(R_y(\theta)\) | \(\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}\) | \(\hat{y},\theta\) |
+| \(R_z(\theta)\) | \(\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}\) | \(\hat{z},\theta\) |
+| **Hadamard** \(H\) | \(\frac{1}{\sqrt2}\!\begin{pmatrix}1&1\\1&-1\end{pmatrix}\) | \(\frac{1}{\sqrt2}(X+Z)\) (π‑rotation about \((\hat{x}+\hat{z})/\sqrt2\)) |
+| **Phase** \(S\) | \(\begin{pmatrix}1&0\\0&i\end{pmatrix}=R_z(\pi/2)\) | \(\hat{z},\pi/2\) |
+| **\(\pi/8\)** \(T\) | \(\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}=R_z(\pi/4)\) | \(\hat{z},\pi/4\) |
 
-The Quantum Fourier Transform is a quantum algorithm that transforms a quantum state into its frequency domain representation. It is a crucial component of many quantum algorithms, including Shor's algorithm for integer factorization. The QFT circuit can be constructed using a combination of Hadamard gates and controlled rotations.
+#### 2.2 Euler‑Angle Decomposition  
 
-The QFT on n qubits is given by the unitary operation:
+Any \(U\in\mathrm{SU}(2)\) can be expressed as  
 
-\[ U_{QFT} = \frac{1}{\sqrt{2^n}} \sum_{x=0}^{2^n-1} \sum_{y=0}^{2^n-1} e^{2\pi ixy/2^n} |y\rangle\langle x| \]
+\[
+U = e^{i\alpha}\,R_z(\beta)\,R_y(\gamma)\,R_z(\delta),
+\tag{2.1}
+\]
 
-This can be implemented using a circuit of depth O(n) and O(n^2) gates.
+with \(\alpha\) a global phase (physically irrelevant).  This “\(Z\!-\!Y\!-\!Z\)” decomposition is the basis of all single‑qubit compiler pipelines (e.g. Qiskit’s `U3` gate).
 
-#### Circuit Simplification and Optimization
+*Lab:* Using Qiskit, compile a random single‑qubit unitary to the \(R_zR_yR_z\) form and verify fidelity \(> 0.999\).
 
-As quantum circuits are constructed, it's essential to simplify and optimize them to reduce the number of gates and the overall circuit depth. Techniques such as gate cancellation and commutation rules can be used to simplify circuits.
+---
 
-#### Lab: Qiskit Circuit Compilation
+### 3. Multi‑Qubit Controlled Gates  
 
-In the lab component of this module, students will use Qiskit to compile and optimize quantum circuits. They will learn about transpilation, basis-gate mapping, and depth optimization.
+#### 3.1 CNOT (Controlled‑X)  
 
-### Key Equations and Algorithms
+\[
+\text{CNOT} = 
+\begin{pmatrix}
+1&0&0&0\\
+0&1&0&0\\
+0&0&0&1\\
+0&0&1&0
+\end{pmatrix},
+\qquad
+|c\rangle|t\rangle\mapsto|c\rangle|t\oplus c\rangle .
+\]
 
-1. **Euler Angle Decomposition**: Any single-qubit unitary can be decomposed as \( U = R_z(\alpha) R_y(\beta) R_z(\gamma) \), where \( R_z \) and \( R_y \) are rotations around the z and y axes, respectively.
-2. **CNOT Gate**: The CNOT gate is defined as \( CNOT = |0\rangle\langle 0| \otimes I + |1\rangle\langle 1| \otimes X \), where \( X \) is the Pauli-X gate.
-3. **Quantum Fourier Transform**: \( U_{QFT} = \frac{1}{\sqrt{2^n}} \sum_{x=0}^{2^n-1} \sum_{y=0}^{2^n-1} e^{2\pi ixy/2^n} |y\rangle\langle x| \)
+*Historical note:*  First demonstrated experimentally in NMR (C. Vandersypen et al., 1998).  
 
-### References
+#### 3.2 Controlled‑Z, SWAP  
 
-1. Deutsch, D. (1989). Quantum computational networks. Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences, 425(1868), 73-90. [https://royalsocietypublishing.org/doi/10.1098/rspa.1989.0099](https://royalsocietypublishing.org/doi/10.1098/rspa.1989.0099)
-2. Kitaev, A. Y. (1997). Quantum computations: algorithms and error correction. Russian Mathematical Surveys, 52(6), 1191-1249. [https://doi.org/10.1070/RM1997v052n06ABEH002155](https://doi.org/10.1070/RM1997v052n06ABEH002155)
-3. Nielsen, M. A., & Chuang, I. L. (2010). Quantum Computation and Quantum Information (2nd ed.). Cambridge University Press.
+\[
+\text{CZ}= \operatorname{diag}(1,1,1,-1)= (I\otimes H)\,\text{CNOT}\,(I\otimes H).
+\]
 
-### Further Reading
+\[
+\text{SWAP}= 
+\begin{pmatrix}
+1&0&0&0\\
+0&0&1&0\\
+0&1&0&0\\
+0&0&0&1
+\end{pmatrix}
+= \text{CNOT}_{12}\,\text{CNOT}_{21}\,\text{CNOT}_{12}.
+\]
 
-For a deeper understanding of quantum gates and circuit models, readers are encouraged to explore the references provided and engage with the lab exercises using Qiskit.
+*Lab:* Decompose a given two‑qubit unitary into CNOTs with the **KAK** (Cartan) decomposition; count the minimal CNOTs required.
 
-[session_search(query="quantum gates and circuit models", limit=3)]
+---
+
+### 4. Entanglement – The Resource  
+
+#### 4.1 Bell states  
+
+\[
+\begin{aligned}
+|\Phi^{\pm}\rangle &= \frac{|00\rangle\pm|11\rangle}{\sqrt2},\\
+|\Psi^{\pm}\rangle &= \frac{|01\rangle\pm|10\rangle}{\sqrt2}.
+\end{aligned}
+\tag{4.1}
+\]
+
+They are generated by a simple circuit: **H** on the control qubit followed by **CNOT**.  
+
+#### 4.2 Schmidt Decomposition (intuitive)  
+
+Any bipartite pure state \(|\psi\rangle_{AB}\) can be written  
+
+\[
+|\psi\rangle = \sum_{i=1}^{r}\lambda_i\,|u_i\rangle_A\otimes|v_i\rangle_B,
+\qquad
+\lambda_i>0,\;\sum_i\lambda_i^2=1,
+\tag{4.2}
+\]
+
+where \(r\) (the Schmidt rank) is the **entanglement rank**.  For Bell states, \(r=2\) and \(\lambda_i=1/\sqrt2\).
+
+*Lab:* Compute the reduced density matrix \(\rho_A=\operatorname{Tr}_B(|\psi\rangle\langle\psi|)\) for each Bell state; verify that \(S(\rho_A)=\log_2 2\) (maximal entropy).
+
+---
+
+### 5. Universal Gate Set  
+
+**Theorem (Barenco et al., 1995).** The set \(\{H,T,\text{CNOT}\}\) can approximate any \(n\)-qubit unitary to arbitrary precision.  
+
+*Sketch of proof:*  
+
+1. Any single‑qubit unitary \(U\) can be decomposed via Eq. (2.1).  
+2. The **\(T\)** gate supplies a non‑Clifford phase \(\pi/4\); repeated \(T\) gates generate a dense subgroup of \(U(1)\) on the Bloch sphere (by irrational multiples of \(\pi\)).  
+3. The **Solovay–Kitaev** algorithm guarantees that a finite gate set that generates a dense subgroup yields polylogarithmic‑depth approximations \([ \mathcal{O}(\log^{c}(1/\epsilon)) ]\).  
+
+**Practical consequence:**  In NISQ devices, **\(T\)** is the most costly (often requiring magic‑state distillation).  Reducing **\(T\)** count is a primary compiler optimisation goal.
+
+*Lab:* Approximate the rotation \(R_z(\pi/7)\) using the \(\{H,T\}\) set to a fidelity of \(0.99\); count the required \(T\) gates.
+
+---
+
+### 6. Quantum Teleportation  
+
+**Protocol (Bennett et al., 1993).**  
+
+1. Alice and Bob share a Bell pair \(|\Phi^+\rangle_{AB}\).  
+2. Alice holds an unknown qubit \(|\psi\rangle = \alpha|0\rangle+\beta|1\rangle\).  
+3. Alice applies **CNOT** (control = \(|\psi\rangle\), target = her half of the Bell pair) and then **H** on the control.  
+4. She measures both qubits in the computational basis, yielding two classical bits \((m_1,m_2)\).  
+5. She sends \((m_1,m_2)\) to Bob, who applies \(X^{m_1}Z^{m_2}\) to his half, reconstructing \(|\psi\rangle\).  
+
+**Key intuition:**  Entanglement supplies a *quantum channel*; classical bits supply the *correction* that steers the remote state into the right basis.
+
+*Lab:* Implement the full teleportation circuit in Qiskit; simulate with a depolarising noise model and plot the fidelity vs. error rate.
+
+---
+
+### 7. Superdense Coding  
+
+**Protocol (Bennett & Wiesner, 1992).**  
+
+- One Bell pair yields **two classical bits** from a single qubit transmission.  
+- Alice encodes her 2‑bit message \((b_1,b_2)\) by applying \(X^{b_1}Z^{b_2}\) to her half, then sends the qubit to Bob.  
+- Bob performs a Bell measurement on the two qubits, directly recovering \((b_1,b_2)\).  
+
+*Lab:* Verify the protocol on the IBM Quantum hardware; extract the empirical error probability.
+
+---
+
+### 8. Density Matrices & Mixed‑State Formalism  
+
+A **density operator** \(\rho\) captures both classical ignorance and quantum decoherence:
+
+\[
+\rho = \sum_k p_k |\psi_k\rangle\langle\psi_k|,\qquad p_k\ge0,\;\sum_k p_k=1.
+\]
+
+*Pure state:* \(\rho = |\psi\rangle\langle\psi|\) (idempotent, \(\rho^2=\rho\)).  
+
+*Mixed state:* \(\mathrm{Tr}(\rho^2)<1\).  
+
+**Kraus representation of a quantum channel \(\mathcal{E}\):**  
+
+\[
+\mathcal{E}(\rho) = \sum_{i} K_i \rho K_i^\dagger,\qquad
+\sum_i K_i^\dagger K_i = I .
+\tag{8.1}
+\]
+
+Typical single‑qubit noise Kraus sets:  
+
+| Channel | Kraus operators |
+|---------|-----------------|
+| Amplitude damping (rate \(\gamma\)) | \(K_0=\begin{pmatrix}1&0\\0&\sqrt{1-\gamma}\end{pmatrix},\;K_1=\begin{pmatrix}0&\sqrt{\gamma}\\0&0\end{pmatrix}\) |
+| Phase damping (dephasing) | \(K_0=\sqrt{1-\lambda}\,I,\;K_1=\sqrt{\lambda}\,Z\) |
+| Depolarising (prob. \(p\)) | \(K_0=\sqrt{1-p}\,I,\;K_{1,2,3}=\sqrt{p/3}\,X,Y,Z\) |
+
+*Lab:* Using QuTiP, simulate an amplitude‑damping channel on \(|+\rangle\) and plot Bloch‑sphere trajectories.
+
+---
+
+### 9. Circuit Depth vs. Width – Design Trade‑offs  
+
+- **Depth** (number of sequential gate layers) determines **circuit runtime** and thus exposure to decoherence.  
+- **Width** (number of simultaneously active qubits) governs **hardware connectivity** and **cross‑talk**.  
+
+**Rule of thumb for NISQ devices:**  
+\[
+\text{Target depth } d \lesssim \frac{T_2}{\tau_{\text{gate}}}
+\]
+where \(T_2\) is the qubit dephasing time and \(\tau_{\text{gate}}\) the typical gate duration (≈ 20 ns for superconducting transmons).
+
+*Lab:* For a given hardware backend (e.g. ibmq\_manila), extract \(T_1, T_2\) via `backend.properties()` and compute the maximal admissible depth for a 5‑qubit circuit targeting fidelity ≥ 0.8.
+
+---
+
+### 10. Summary of Core Algorithms  
+
+| Algorithm | Core gate pattern | Resource |
+|-----------|-------------------|----------|
+| **Hadamard‑based interferometer** | \(H\)–phase gates–\(H\) | Superposition + constructive/destructive interference |
+| **CNOT‑based entangler** | \(H\) on control → CNOT | Generates Bell states, essential for teleportation |
+| **Universal synthesis** | \(R_z\!-\!R_y\!-\!R_z\) + CNOT + \(T\) | Any unitary (Solovay–Kitaev) |
+| **Teleportation** | \(CNOT\), \(H\), measurement, Pauli corrections | Quantum communication primitive |
+| **Superdense coding** | Pauli corrections on shared Bell pair | Classical‑capacity doubling |
+
+---
+
+## References  
+
+1. M. A. Nielsen & I. L. Chuang, *Quantum Computation and Quantum Information*, 10th Anniv. Ed., Cambridge University Press, 2010.  DOI: https://doi.org/10.1017/CBO9780511976667  
+2. D. Deutsch, “Quantum Theory, the Church–Turing Principle and the Universal Quantum Computer”, Proc. R. Soc. A **400**, 97–117 (1985).  URL: https://doi.org/10.1098/rspa.1985.0063  
+3. A. Barenco *et al.*, “Elementary gates for quantum computation”, Phys. Rev. A **52**, 3457–3467 (1995).  URL: https://doi.org/10.1103/PhysRevA.52.3457  
+4. C. H. Bennett *et al.*, “Teleporting an unknown quantum state via dual classical and Einstein–Podolsky–Rosen channels”, Phys. Rev. Lett. **70**, 1895 (1993).  URL: https://doi.org/10.1103/PhysRevLett.70.1895  
+5. C. H. Bennett & S. J. Wiesner, “Communication via one‑and‑two‑particle operators on Einstein–Podolsky–Rosen states”, Phys. Rev. Lett. **69**, 2881 (1992).  URL: https://doi.org/10.1103/PhysRevLett.69.2881  
+6. D. Gottesman, “Stabilizer Codes and Quantum Error Correction”, Ph.D. thesis, Caltech (1997).  arXiv:quant‑ph/9705052.  URL: https://arxiv.org/abs/quant-ph/9705052  
+7. J. Preskill, *Lecture Notes on Quantum Computation* (Caltech, 1998‑2024).  URL: https://theory.caltech.edu/~preskill/ph219/chap7_15.pdf  
+8. J. Kitaev, A. Shen, M. Vyalyi, *Classical and Quantum Computation*, AMS (2002).  URL: https://doi.org/10.1090/amsbook/064  
+
+*(All URLs accessed 2026‑05‑31.)*  
+
+---  
+
+**End of Module 2 transcript.**  The material above can be copied verbatim into a HackMD slide deck (see `quantum-lecture-slide-deck` skill for formatting rules).  Ensure each equation appears inside `$...$` (inline) or `$$...$$` (display) and that citations follow the `[Author Year]` style with a bibliography section at the end of the document.

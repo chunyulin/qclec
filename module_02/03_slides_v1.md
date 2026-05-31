@@ -1,150 +1,220 @@
-**Slide 1 – Introduction to Quantum Gates & Circuit Models**  
-**Title**  
-- Quantum computing manipulates qubits via quantum gates.  
-- Gates are combined into quantum circuits.  
-- Mastery of gates + circuit models = ability to design quantum algorithms.  
+Here is the converted Markdown slide specification, formatted for a professional classroom lecture (compatible with HackMD/Marp). I have organized the content into logical slide breaks, utilized LaTeX for all mathematical expressions, and included placeholders for visual aids.
 
-**Speaker notes**  
-Introduce the central role of gates and circuits. Emphasize that, unlike classical bits, qubits can exist in superposition and become entangled, so gate operations are fundamentally linear‑unitary transformations. This slide sets the stage for the deeper material that follows.  
+```markdown
+---
+marp: true
+theme: uncover
+class: invert
+paginate: true
+backgroundColor: #0d1117
+style: |
+  section {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { color: #58a6ff; }
+  h2 { color: #79c0ff; }
+  table { font-size: 0.6em; }
+  code { color: #ff7b72; }
+  footer { font-size: 0.4em; }
+---
 
-**Visual/diagram suggestion**  
-A simple block diagram: “Qubit wires → Gate symbols → Output wires”, with an arrow labeling “Quantum circuit”.  
+# Module 2: Quantum Gates & Circuits
+## *The Engineer’s Toolkit*
 
----  
+---
 
-**Slide 2 – Historical Context: The Quantum Circuit Model**  
-**Title**  
-- Proposed by David Deutsch, 1989.  
-- Represents computation as a network of quantum wires (qubits) and gate nodes.  
-- Forms the backbone of modern quantum algorithm design.  
+# 1. Historical Context
+### Milestones in Quantum Computing
 
-**Speaker notes**  
-Briefly recount Deutsch’s seminal paper and how the circuit model parallels classical Boolean circuits but with unitary gates. Highlight that the model abstracts away physical implementation details, allowing algorithmic reasoning.  
+| Date | Milestone | Significance |
+| :--- | :--- | :--- |
+| **1985** | *Deutsch* | First universal quantum computer model |
+| **1995** | *Barenco et al.* | $\{H, T, CNOT\}$ proven universal |
+| **1998** | *Bouwmeester et al.* | Experimental Quantum Teleportation |
+| **2000** | *Nielsen & Chuang* | Codification of the Gate Model |
+| **2004** | *Gottesman* | Stabilizer formalism formalized |
 
-**Visual/diagram suggestion**  
-A timeline graphic showing “1989 – Deutsch” → “Quantum circuit model” → “Current quantum SDKs”.  
+---
 
----  
+# The Gate Model Paradigm
 
-**Slide 3 – Universal Gate Sets**  
-**Title**  
-- A set is *universal* if any unitary can be approximated arbitrarily well.  
-- Solovay‑Kitaev theorem: polylogarithmic overhead for approximating any unitary.  
-- Common universal sets:  
-  - {H, T, CNOT} (Clifford + T)  
-  - {RX(π/2), RY(π/2), CZ}  
+> **The ISA Analogy**
+> The *gate model* is to quantum computing what the *Instruction Set Architecture* (ISA) is to classical CPUs.
 
-**Speaker notes**  
-Explain why universality matters: it guarantees that a finite toolbox suffices for any algorithm. Sketch the Solovay‑Kitaev bound (≈O(log⁴ (1/ε))) and why it underpins fault‑tolerant compilation.  
+**Abstraction Layers:**
+- **Physics:** Transistor/Superconducting dynamics
+- **Engineering:** Hilbert-space manipulation
+- **Computation:** Sequence of 1- and 2-qubit gates
 
-**Visual/diagram suggestion**  
-A Venn diagram: “All unitaries” ⇐ “Sequences of gates from a universal set”.  
+---
 
----  
+# 2. Single-Qubit Rotations
 
-**Slide 4 – Single‑Qubit Decomposition (Euler Angles)**  
-**Title**  
-- Any single‑qubit unitary U can be written as `U = Rz(α) Ry(β) Rz(γ)` (ZYZ decomposition).  
-- Rotations Rz, Ry are elementary gates implementable on all hardware.  
-- Parameters (α, β, γ) are the Euler angles of the Bloch sphere rotation.  
+All single-qubit unitaries $\in SU(2)$ are rotations on the Bloch Sphere:
 
-**Speaker notes**  
-Derive the ZYZ form briefly, noting that it follows from SU(2) parametrization. Emphasize that most SDKs expose a `U3(θ, φ, λ)` gate which is equivalent.  
+$$U(\hat{n},\theta)=\exp\left(-i\frac{\theta}{2}\,\hat{n}\cdot\vec{\sigma}\right)$$
 
-**Visual/diagram suggestion**  
-Bloch sphere with successive rotations: first around *z* (α), then *y* (β), then *z* (γ).  
+Where $\vec{\sigma}=(X,Y,Z)$ are Pauli matrices and $\hat{n}$ is a unit vector.
 
----  
+![width:500px](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Bloch_sphere.svg/400px-Bloch_sphere.svg.png)
+*Figure: The Bloch Sphere representation of a qubit state.*
 
-**Slide 5 – Multi‑Qubit Gates & Entanglement**  
-**Title**  
-- **CNOT**: flips target if control = |1⟩. Matrix representation shown.  
-- **CZ**: applies Z on target conditioned on control = |1⟩.  
-- **iSWAP**: swaps |01⟩ ↔ |10⟩ with a phase *i*.  
-- These gates generate entanglement—essential for quantum speed‑up.  
+---
 
-**Speaker notes**  
-Present the truth tables and matrix forms. Highlight that CNOT + single‑qubit rotations already generate any two‑qubit unitary (universality). Mention hardware‑specific native two‑qubit gates (e.g., iSWAP on superconducting platforms).  
+# 2.1 Common Rotation Gates
 
-**Visual/diagram suggestion**  
-Circuit snippets:  
-`---●---`    `---X---` (CNOT)  
-`---●---`    `---Z---` (CZ)  
-`---iSWAP---` (iSWAP).  
+| Gate | Matrix | Axis & Angle |
+| :--- | :--- | :--- |
+| $R_x(\theta)$ | $\begin{pmatrix}\cos\frac{\theta}{2}&-i\sin\frac{\theta}{2}\\-i\sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}$ | $\hat{x}, \theta$ |
+| $R_y(\theta)$ | $\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}$ | $\hat{y}, \theta$ |
+| $R_z(\theta)$ | $\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}$ | $\hat{z}, \theta$ |
+| **Hadamard** $H$ | $\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ | $\frac{1}{\sqrt{2}}(X+Z)$ |
+| **Phase** $S$ | $\begin{pmatrix}1&0\\0&i\end{pmatrix}$ | $\hat{z}, \pi/2$ |
+| **$\pi/8$** $T$ | $\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$ | $\hat{z}, \pi/4$ |
 
----  
+---
 
-**Slide 6 – Quantum Fourier Transform (QFT)**  
-**Title**  
-- Core subroutine in many quantum algorithms (e.g., Shor’s).  
-- Implements the unitary  
-  \[
-  U_{\text{QFT}} = \frac{1}{\sqrt{2^{n}}}\sum_{x,y=0}^{2^{n}-1} e^{2\pi i xy/2^{n}}|y\rangle\langle x|
-  \]  
-- Constructed from Hadamard gates + controlled phase rotations.  
-- Depth = O(n), gate count = O(n²).  
+# 2.2 Euler-Angle Decomposition
 
-**Speaker notes**  
-Walk through the recursive construction: apply H to the first qubit, then controlled‑Rₖ rotations, and repeat on the remaining qubits. Stress the importance of the final bit‑reversal step.  
+Any $U \in SU(2)$ can be expressed as a $Z-Y-Z$ sequence:
 
-**Visual/diagram suggestion**  
-Standard QFT circuit for 3 qubits showing H, controlled‑Rₖ gates, and swap network.  
+$$U = e^{i\alpha}\,R_z(\beta)\,R_y(\gamma)\,R_z(\delta)$$
 
----  
+- $\alpha$ is a global phase (physically irrelevant).
+- **Compiler Implementation:** This is the basis for pipelines like Qiskit’s `U3` gate.
 
-**Slide 7 – Circuit Simplification & Optimization**  
-**Title**  
-- Goal: reduce gate count & depth → lower error accumulation.  
-- **Gate cancellation**: adjacent inverse gates annihilate.  
-- **Commutation rules**: move commuting gates to expose cancellations.  
-- **Template matching**: replace sub‑circuits with more efficient equivalents.  
+**🧪 Lab 1:**
+Compile a random single-qubit unitary to $R_zR_yR_z$ form in Qiskit. Verify fidelity $> 0.999$.
 
-**Speaker notes**  
-Explain how most SDK transpilers (e.g., Qiskit) implement these passes automatically. Show a short example where two CNOTs on the same pair cancel.  
+---
 
-**Visual/diagram suggestion**  
-Before/after circuit panels: “Unoptimized” → “Optimized” with highlighted cancelled gates.  
+# 3. Multi-Qubit Controlled Gates
 
----  
+### 3.1 CNOT (Controlled-X)
+Maps $|c\rangle|t\rangle \mapsto |c\rangle|t \oplus c\rangle$:
+$$\text{CNOT} = \begin{pmatrix} 1&0&0&0 \\ 0&1&0&0 \\ 0&0&0&1 \\ 0&0&1&0 \end{pmatrix}$$
 
-**Slide 8 – Lab: Qiskit Circuit Compilation**  
-**Title**  
-- **Transpilation**: map logical gates → hardware‑native basis.  
-- **Basis‑gate mapping**: e.g., {U3, CX} → {RZ, SX, CX}.  
-- **Depth optimization**: use `optimization_level=3`.  
-- Hands‑on: compile a small QFT circuit, examine gate count & depth.  
+### 3.2 CZ & SWAP
+$$\text{CZ} = \operatorname{diag}(1,1,1,-1) = (I \otimes H)\,\text{CNOT}\,(I \otimes H)$$
 
-**Speaker notes**  
-Guide students through the Qiskit workflow: `QuantumCircuit → transpile → draw`. Emphasize interpreting the `basis_gates` and `coupling_map` outputs.  
+$$\text{SWAP} = \text{CNOT}_{12}\,\text{CNOT}_{21}\,\text{CNOT}_{12}$$
 
-**Visual/diagram suggestion**  
-Screenshot of a Qiskit `circuit.draw('mpl')` image for a 3‑qubit QFT before and after transpilation.  
+**🧪 Lab 2:**
+Decompose a 2-qubit unitary into CNOTs using **KAK decomposition**; find the minimal CNOT count.
 
----  
+---
 
-**Slide 9 – Key Equations & Algorithms (Reference Sheet)**  
-**Title**  
-- **Euler‑Angle Decomposition**: `U = Rz(α) Ry(β) Rz(γ)`.  
-- **CNOT Matrix**: `|0⟩⟨0|⊗I + |1⟩⟨1|⊗X`.  
-- **QFT Unitary** (re‑state).  
+# 4. Entanglement: The Resource
 
-**Speaker notes**  
-Provide a compact cheat‑sheet for students to copy into their notes. Mention where each formula appears in later assignments.  
+### 4.1 Bell States
+The four maximally entangled states:
+$$|\Phi^{\pm}\rangle = \frac{|00\rangle \pm |11\rangle}{\sqrt{2}}, \quad |\Psi^{\pm}\rangle = \frac{|01\rangle \pm |10\rangle}{\sqrt{2}}$$
+*Circuit: $H$ on control $\rightarrow$ CNOT.*
 
-**Visual/diagram suggestion**  
-A boxed list of the three equations with symbols highlighted.  
+### 4.2 Schmidt Decomposition
+Any bipartite state $|\psi\rangle_{AB}$ can be written:
+$$|\psi\rangle = \sum_{i=1}^{r}\lambda_i\,|u_i\rangle_A\otimes|v_i\rangle_B$$
+- $r$ is the **Schmidt rank** (entanglement rank).
+- For Bell states, $r=2$ and $\lambda_i = 1/\sqrt{2}$.
 
----  
+---
 
-**Slide 10 – References & Further Reading**  
-**Title**  
-- Deutsch, D. (1989). *Quantum computational networks*. **Proc. R. Soc. A**, 425, 73‑90.  
-- Kitaev, A. Y. (1997). *Quantum computations: algorithms and error correction*. **Russian Math. Surveys**, 52, 1191‑1249.  
-- Nielsen & Chuang (2010). *Quantum Computation and Quantum Information* (2nd ed.). Cambridge.  
-- Additional resources: Qiskit textbook, IBM Quantum documentation.  
+# 5. Universal Gate Set
 
-**Speaker notes**  
-Encourage students to read the original papers for historical insight and the textbook for deeper theoretical grounding. Offer to share a curated bibliography via the course portal.  
+**Theorem (Barenco et al., 1995):**
+The set $\{H, T, \text{CNOT}\}$ is universal.
 
-**Visual/diagram suggestion**  
-A simple bibliography layout with DOI QR codes for each citation.
+**Logic:**
+1. **Decomposition:** $U$ is decomposed via Euler angles.
+2. **Density:** $T$ provides a non-Clifford phase. Repeated $T$ gates generate a dense subgroup of $U(1)$.
+3. **Approximation:** Solovay–Kitaev algorithm ensures efficiency: $\mathcal{O}(\log^{c}(1/\epsilon))$.
+
+**⚠️ Engineering Constraint:**
+In NISQ devices, **$T$ gates are expensive** (requiring magic-state distillation). Optimization = Minimizing $T$-count.
+
+---
+
+# 6. Quantum Teleportation
+**Protocol (Bennett et al., 1993)**
+
+1. **Share:** Alice and Bob share $|\Phi^+\rangle_{AB}$.
+2. **Entangle:** Alice applies CNOT and $H$ to her unknown qubit $|\psi\rangle$ and her half of the Bell pair.
+3. **Measure:** Alice measures in computational basis $\rightarrow (m_1, m_2)$.
+4. **Communicate:** Alice sends bits $(m_1, m_2)$ to Bob classically.
+5. **Correct:** Bob applies $X^{m_1}Z^{m_2}$ to recover $|\psi\rangle$.
+
+**Intuition:** Entanglement is the *channel*; classical bits are the *steering*.
+
+---
+
+# 7. Superdense Coding
+**Protocol (Bennett & Wiesner, 1992)**
+
+> **Goal:** Send 2 classical bits using only 1 physical qubit.
+
+1. **Pre-requisite:** Alice and Bob share a Bell pair.
+2. **Encoding:** Alice applies $X^{b_1}Z^{b_2}$ to her qubit (where $b_1, b_2$ are her message bits).
+3. **Transmission:** Alice sends her qubit to Bob.
+4. **Decoding:** Bob performs a Bell measurement to recover $(b_1, b_2)$.
+
+---
+
+# 8. Mixed-State Formalism
+
+When classical ignorance or noise is present, we use the **Density Operator** $\rho$:
+
+$$\rho = \sum_k p_k |\psi_k\rangle\langle\psi_k|$$
+
+- **Pure State:** $\rho^2 = \rho$
+- **Mixed State:** $\text{Tr}(\rho^2) < 1$
+
+### Quantum Channels (Kraus Representation)
+$$\mathcal{E}(\rho) = \sum_{i} K_i \rho K_i^\dagger, \quad \sum_i K_i^\dagger K_i = I$$
+
+---
+
+# 8.1 Common Noise Channels
+
+| Channel | Physical Meaning | Kraus Operators |
+| :--- | :--- | :--- |
+| **Amplitude Damping** | Energy loss ($T_1$) | $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix}, K_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}$ |
+| **Phase Damping** | Dephasing ($T_2$) | $K_0 = \sqrt{1-\lambda}I, K_1 = \sqrt{\lambda}Z$ |
+| **Depolarizing** | Total decoherence | $K_0 = \sqrt{1-p}I, K_{1,2,3} = \sqrt{p/3}(X,Y,Z)$ |
+
+---
+
+# 9. Hardware Design Trade-offs
+
+### Depth vs. Width
+
+- **Depth:** Sequential gate layers $\rightarrow$ determines runtime and decoherence exposure.
+- **Width:** Number of active qubits $\rightarrow$ governs connectivity and crosstalk.
+
+**The NISQ Design Rule:**
+$$\text{Target depth } d \lesssim \frac{T_2}{\tau_{\text{gate}}}$$
+
+- $T_2$: Qubit dephasing time.
+- $\tau_{\text{gate}}$: Average gate duration ($\approx 20\text{ns}$ for transmons).
+
+---
+
+# 10. Summary of Core Algorithms
+
+| Algorithm | Core Pattern | Primary Resource |
+| :--- | :--- | :--- |
+| **Interferometer** | $H \rightarrow \text{Phase} \rightarrow H$ | Interference |
+| **Entangler** | $H \rightarrow \text{CNOT}$ | Bell States |
+| **Synthesis** | $R_z\text{-}R_y\text{-}R_z$ + CNOT + $T$ | Universality |
+| **Teleportation** | CNOT, $H$, Measurement, Pauli | Quantum Comm. |
+| **Superdense Coding** | Pauli Ops on Bell pair | Capacity Doubling |
+
+---
+
+# References
+
+1. Nielsen & Chuang, *Quantum Computation and Quantum Information*, Cambridge Univ. Press (2010).
+2. Deutsch, *Proc. R. Soc. A* **400**, 97 (1985).
+3. Barenco et al., *Phys. Rev. A* **52**, 3457 (1995).
+4. Bennett et al., *Phys. Rev. Lett.* **70**, 1895 (1993).
+5. Gottesman, *Stabilizer Codes*, arXiv:quant-ph/9705052 (1997).
+```

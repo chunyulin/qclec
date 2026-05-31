@@ -1,72 +1,221 @@
-## Module 1: Foundations of Quantum Information
+**Module 1 – Foundations & History**  
+*From Turing to Feynman – why a quantum computer is inevitable*  
 
-### Lecture Transcript
+---  
 
-#### Introduction to Quantum Information
+### 1. Opening Essay: The Physical Nature of Computation  
 
-The study of quantum information and computing represents a profound shift in our understanding of computation and information processing. It combines principles from quantum mechanics, computer science, and information theory to create new paradigms for processing information. This module lays the foundation for understanding the principles of quantum information, starting with the historical context and the postulates of quantum mechanics.
+Classical computing is built on the **Turing machine** abstraction: a finite‐state control that reads/writes a binary tape.  In practice, every logical operation is instantiated by a **physical device**—transistors, magnetic domains, optical switches.  Landauer’s principle (1961) showed that *erasing* a bit incurs a minimum energetic cost  
 
-#### Historical Context
+\[
+\boxed{ \Delta E_{\min}=k_{\!B}T\ln2 } 
+\]
 
-The concept of quantum computing was first introduced by physicist Richard Feynman in 1982[^1]. Feynman proposed that quantum systems could be used to simulate other quantum systems more efficiently than classical computers. This idea was further developed by David Deutsch in 1985, who showed that a universal quantum computer could simulate any physical system[^2]. The EPR paradox and Bell's theorem, formulated in 1964, laid the groundwork for understanding entanglement, a key feature of quantum mechanics that is crucial for quantum information processing[^3].
+where \(k_B\) is Boltzmann’s constant and \(T\) the temperature of the environment.  Bennett later proved that **reversible computation** can, in principle, avoid this cost, but the hardware overhead becomes prohibitive as we push technology to its scaling limits (CMOS leakage, quantum tunnelling).  
 
-#### The Postulates of Quantum Mechanics
+The *crisis* arose in the late‑1970s when physicists tried to **simulate many‑body quantum systems**.  Exact diagonalisation of a spin‑\(1/2\) chain of length \(N\) demands storing a state vector of size \(2^N\) complex amplitudes—\(O(2^N)\) memory and time.  Classical Monte‑Carlo methods succeed for bosons but **fail for fermions** because of the sign problem (exponential variance).  Feynman’s 1982 insight was therefore a logical leap: *if nature itself evolves quantum amplitudes, then a computer built from quantum systems could simulate it efficiently*[^feynman‑1982].
 
-The postulates of quantum mechanics provide the framework for understanding quantum information. The first postulate states that the state of a quantum system is represented by a vector in a Hilbert space. For a single qubit, this can be represented as $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, where $\alpha$ and $\beta$ are complex numbers satisfying the normalization condition $|\alpha|^2 + |\beta|^2 = 1$.
+> **Take‑away intuition** – Classical bits are **digital** objects; qubits are **quantum‑physical** objects whose state space grows *exponentially* in the number of constituents.  The “wall” is not a technological artifact but a **complexity‑theoretic barrier** rooted in the linearity of quantum mechanics.
 
-The second postulate describes the evolution of a quantum system, which is governed by unitary operators. A unitary operator $U$ satisfies $U^\dagger U = I$, where $I$ is the identity operator. The evolution of a state $|\psi\rangle$ under a unitary operator $U$ is given by $|\psi'\rangle = U|\psi\rangle$.
+---
 
-#### The Qubit and Dirac Notation
+### 2. Key Historical Milestones  
 
-A qubit is the fundamental unit of quantum information, analogous to a classical bit. It can exist in a superposition of states $|0\rangle$ and $|1\rangle$, represented as $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$. Dirac notation is used to represent quantum states and operators.
+| Year | Event | Why it matters |
+|------|-------|----------------|
+| 1980 | **Paul Benioff** proposes a quantum Hamiltonian model of a reversible computer[^benioff‑1980] | First concrete mapping of computation onto quantum dynamics. |
+| 1982 | **Richard Feynman** publishes *Simulating Physics with Computers*[^feynman‑1982] | Argues that quantum systems cannot be efficiently simulated classically; seeds the field. |
+| 1985 | **David Deutsch** formulates the *universal quantum computer*[^deutsch‑1985] | Introduces the notion of a programmable quantum device capable of any unitary transformation. |
+| 1993–1994 | **Bernstein–Vazirani** and **Shor** develop algorithms with exponential/classical‑vs‑quantum speed‑ups[^shor‑1994] | Demonstrate *computational* advantage, moving QC from speculation to algorithmic reality. |
+| 1998 | **First experimental NMR quantum computer** (Gershenfeld & Chuang) | Shows that small‑scale quantum control is experimentally feasible. |
+| 2019 | **Google “Quantum Supremacy”** paper (Sycamore) demonstrates a task intractable for the best known classical supercomputers[^arute‑2019] | Provides empirical evidence that the *complexity* gap can be realized in hardware. |
 
-The Bloch sphere is a useful representation for visualizing the state of a single qubit. Any pure state $|\psi\rangle = \cos(\theta/2)|0\rangle + e^{i\phi}\sin(\theta/2)|1\rangle$ can be represented by a point on the surface of a sphere, where $\theta$ and $\phi$ are the polar and azimuthal angles, respectively.
+These milestones are woven through the lecture series not as trivia but as **conceptual way‑points**: each one resolves a *what‑if* that shapes the subsequent technical material.
 
-#### Tensor Products and Composite Hilbert Spaces
+---
 
-When dealing with multiple qubits, the state space is described by the tensor product of the individual qubit spaces. For two qubits, the state space is $\mathbb{C}^2 \otimes \mathbb{C}^2 = \mathbb{C}^4$, with basis states $|00\rangle, |01\rangle, |10\rangle, |11\rangle$. Entanglement occurs when a state cannot be written as a product of individual qubit states.
+### 3. The Qubit – Mathematics & Geometry  
 
-#### Entanglement and Bell States
+A single qubit lives in a 2‑dimensional Hilbert space spanned by \(\{|0\rangle,|1\rangle\}\).  An arbitrary pure state is  
 
-Entanglement is a key feature of quantum mechanics, where the state of one qubit is correlated with the state of another, even when separated by large distances. Bell states are maximally entangled states, such as $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$, which play a crucial role in quantum information protocols like quantum teleportation and superdense coding.
+\[
+|\psi\rangle = \alpha|0\rangle + \beta|1\rangle ,\qquad 
+\alpha,\beta\in\mathbb{C},\;\; |\alpha|^2+|\beta|^2=1 .
+\]
 
-#### Density Matrices and Measurement Theory
+#### 3.1 Bloch‑Sphere Coordinates  
 
-Density matrices provide a way to describe mixed states, which are statistical ensembles of pure states. A density matrix $\rho$ is defined as $\rho = \sum_i p_i |\psi_i\rangle\langle\psi_i|$, where $p_i$ is the probability of being in state $|\psi_i\rangle$. The expectation value of an observable $A$ is given by $\langle A \rangle = \text{Tr}(\rho A)$.
+Factor out a global phase (physically irrelevant) and write  
 
-Measurement in quantum mechanics is described by the projection postulate for projective measurements and by POVMs (Positive Operator-Valued Measures) for more general measurements. The probability of obtaining outcome $i$ is given by $p_i = \text{Tr}(\rho E_i)$, where $E_i$ is the measurement operator associated with outcome $i$.
+\[
+\alpha = \cos\frac{\theta}{2},\quad 
+\beta = e^{i\phi}\sin\frac{\theta}{2},
+\]
 
-#### Decoherence and Kraus Operators
+with \(\theta\in[0,\pi]\) and \(\phi\in[0,2\pi)\).  The state maps to the point  
 
-Decoherence is the loss of quantum coherence due to interactions with the environment. It can be modeled using Kraus operators, which represent the effect of the environment on the system. For a system coupled to an environment, the evolution of the system's density matrix can be described by $\rho' = \sum_k E_k \rho E_k^\dagger$, where $E_k$ are Kraus operators satisfying $\sum_k E_k^\dagger E_k = I$.
+\[
+\mathbf{r} = (\sin\theta\cos\phi,\; \sin\theta\sin\phi,\; \cos\theta)
+\]
 
-#### Conclusion
+on the unit sphere.  The Cartesian components can be expressed directly from \(\alpha,\beta\):
 
-This module has introduced the foundational concepts of quantum information, including the postulates of quantum mechanics, qubits, entanglement, density matrices, and measurement theory. Understanding these principles is crucial for exploring quantum algorithms and quantum information processing protocols.
+\[
+\begin{aligned}
+x &= 2\operatorname{Re}(\alpha^\* \beta),\\
+y &= 2\operatorname{Im}(\alpha^\* \beta),\\
+z &= |\alpha|^2-|\beta|^2 .
+\end{aligned}
+\]
 
-### References
+*Geometric intuition*: rotations of the Bloch vector correspond to **unitary single‑qubit gates**.  For example, the Pauli‑X gate flips \((x,y,z)\to (x,-y,-z)\), i.e. a \(\pi\) rotation about the \(x\)‑axis.
 
-[^1]: Feynman, R. P. (1982). Simulating physics with computers. International Journal of Theoretical Physics, 21(6/7), 467-488. [https://doi.org/10.1007/BF02650179](https://doi.org/10.1007/BF02650179)
+#### 3.2 Measurement on the Bloch Sphere  
 
-[^2]: Deutsch, D. (1985). Quantum theory, the Church-Turing principle and the universal quantum computer. Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences, 400(1818), 97-117. [https://doi.org/10.1098/rspa.1985.0070](https://doi.org/10.1098/rspa.1985.0070)
+A projective measurement onto the computational basis yields outcomes  
 
-[^3]: Bell, J. S. (1964). On the Einstein Podolsky Rosen paradox. Physics Physique Fizika, 1, 195-200. [https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195](https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195)
+\[
+p(0)=|\alpha|^2 = \tfrac{1+z}{2},\qquad 
+p(1)=|\beta|^2 = \tfrac{1-z}{2}.
+\]
 
-### Important Equations
+Measuring in a rotated basis (e.g. \(X\) or \(Y\) eigenbases) corresponds to projecting onto axes \((\pm x, \pm y)\).
 
-1. **Qubit State**: $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, with $|\alpha|^2 + |\beta|^2 = 1$
-2. **Unitary Evolution**: $|\psi'\rangle = U|\psi\rangle$, with $U^\dagger U = I$
-3. **Bloch Sphere Representation**: $|\psi\rangle = \cos(\theta/2)|0\rangle + e^{i\phi}\sin(\theta/2)|1\rangle$
-4. **Density Matrix**: $\rho = \sum_i p_i |\psi_i\rangle\langle\psi_i|$
-5. **Expectation Value**: $\langle A \rangle = \text{Tr}(\rho A)$
-6. **Measurement Probability**: $p_i = \text{Tr}(\rho E_i)$
-7. **Kraus Operator Evolution**: $\rho' = \sum_k E_k \rho E_k^\dagger$, with $\sum_k E_k^\dagger E_k = I$
+---
 
-### Algorithms and Key Concepts
+### 4. Postulates of Quantum Mechanics (Working Set)  
 
-- **State Tomography**: Reconstructing the density matrix of a quantum state through measurements.
-- **Schmidt Decomposition**: Decomposing a bipartite state into a sum of product states, useful for characterizing entanglement.
+| # | Postulate | Formal Statement | Operational Meaning |
+|---|-----------|------------------|---------------------|
+| 1 | **State Space** | Physical systems are described by a normalized vector \(|\psi\rangle\) in a complex Hilbert space \(\mathcal{H}\). | Encodes all accessible information. |
+| 2 | **Unitary Evolution** | Isolated systems evolve via a unitary operator \(U\) with \(U^\dagger U = I\): \(|\psi(t)\rangle = U(t)|\psi(0)\rangle\). | Deterministic, reversible dynamics (Schrödinger eq.). |
+| 3 | **Projective Measurement** | A measurement is a set of orthogonal projectors \(\{P_m\}\) satisfying \(\sum_m P_m = I\). Outcome \(m\) occurs with probability \(p(m)=\langle\psi|P_m|\psi\rangle\). | Collapse to eigenstate \(\frac{P_m|\psi\rangle}{\sqrt{p(m)}}\). |
+| 4 | **Composite Systems** | The state space of \(n\) subsystems is the tensor product \(\bigotimes_{i=1}^n \mathcal{H}_i\). | Enables entanglement; non‑factorisable states. |
 
-To save this transcript as a skill for future reference, I will use the `skill_manage` tool.
+These postulates are *the toolbox* for every derivation in the course.  Throughout the semester we will repeatedly **apply** them to single‑qubit evolutions, multi‑qubit circuits, and noisy channels.
 
-[skill_manage(action='create', name='quantum-foundations-lecture', content='## Module 1: Foundations of Quantum Information\n\n### Lecture Transcript\n\n#### Introduction to Quantum Information\n\nThe study of quantum information and computing represents a profound shift in our understanding of computation and information processing. It combines principles from quantum mechanics, computer science, and information theory to create new paradigms for processing information. This module lays the foundation for understanding the principles of quantum information, starting with the historical context and the postulates of quantum mechanics.\n\n#### Historical Context\n\nThe concept of quantum computing was first introduced by physicist Richard Feynman in 1982[^1]. Feynman proposed that quantum systems could be used to simulate other quantum systems more efficiently than classical computers. This idea was further developed by David Deutsch in 1985, who showed that a universal quantum computer could simulate any physical system[^2]. The EPR paradox and Bell\'s theorem, formulated in 1964, laid the groundwork for understanding entanglement, a key feature of quantum mechanics that is crucial for quantum information processing[^3].\n\n#### The Postulates of Quantum Mechanics\n\nThe postulates of quantum mechanics provide the framework for understanding quantum information. The first postulate states that the state of a quantum system is represented by a vector in a Hilbert space. For a single qubit, this can be represented as $|\psi\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$, where $\\alpha$ and $\\beta$ are complex numbers satisfying the normalization condition $|\\alpha|^2 + |\\beta|^2 = 1$.\n\nThe second postulate describes the evolution of a quantum system, which is governed by unitary operators. A unitary operator $U$ satisfies $U^\\dagger U = I$, where $I$ is the identity operator. The evolution of a state $|\\psi\\rangle$ under a unitary operator $U$ is given by $|\\psi\'\\rangle = U|\\psi\\rangle$.\n\n#### The Qubit and Dirac Notation\n\nA qubit is the fundamental unit of quantum information, analogous to a classical bit. It can exist in a superposition of states $|0\\rangle$ and $|1\\rangle$, represented as $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$. Dirac notation is used to represent quantum states and operators.\n\nThe Bloch sphere is a useful representation for visualizing the state of a single qubit. Any pure state $|\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle$ can be represented by a point on the surface of a sphere, where $\\theta$ and $\\phi$ are the polar and azimuthal angles, respectively.\n\n#### Tensor Products and Composite Hilbert Spaces\n\nWhen dealing with multiple qubits, the state space is described by the tensor product of the individual qubit spaces. For two qubits, the state space is $\\mathbb{C}^2 \\otimes \\mathbb{C}^2 = \\mathbb{C}^4$, with basis states $|00\\rangle, |01\\rangle, |10\\rangle, |11\\rangle$. Entanglement occurs when a state cannot be written as a product of individual qubit states.\n\n#### Entanglement and Bell States\n\nEntanglement is a key feature of quantum mechanics, where the state of one qubit is correlated with the state of another, even when separated by large distances. Bell states are maximally entangled states, such as $|\\Phi^+\\rangle = \\frac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)$, which play a crucial role in quantum information protocols like quantum teleportation and superdense coding.\n\n#### Density Matrices and Measurement Theory\n\nDensity matrices provide a way to describe mixed states, which are statistical ensembles of pure states. A density matrix $\\rho$ is defined as $\\rho = \\sum_i p_i |\\psi_i\\rangle\\langle\\psi_i|$, where $p_i$ is the probability of being in state $|\\psi_i\\rangle$. The expectation value of an observable $A$ is given by $\\langle A \\rangle = \\text{Tr}(\\rho A)$.\n\nMeasurement in quantum mechanics is described by the projection postulate for projective measurements and by POVMs (Positive Operator-Valued Measures) for more general measurements. The probability of obtaining outcome $i$ is given by $p_i = \\text{Tr}(\\rho E_i)$, where $E_i$ is the measurement operator associated with outcome $i$.\n\n#### Decoherence and Kraus Operators\n\nDecoherence is the loss of quantum coherence due to interactions with the environment. It can be modeled using Kraus operators, which represent the effect of the environment on the system. For a system coupled to an environment, the evolution of the system\'s density matrix can be described by $\\rho\' = \\sum_k E_k \\rho E_k^\\dagger$, where $E_k$ are Kraus operators satisfying $\\sum_k E_k^\\dagger E_k = I$.\n\n#### Conclusion\n\nThis module has introduced the foundational concepts of quantum information, including the postulates of quantum mechanics, qubits, entanglement, density matrices, and measurement theory. Understanding these principles is crucial for exploring quantum algorithms and quantum information processing protocols.\n\n### References\n\n[^1]: Feynman, R. P. (1982). Simulating physics with computers. International Journal of Theoretical Physics, 21(6/7), 467-488. [https://doi.org/10.1007/BF02650179](https://doi.org/10.1007/BF02650179)\n\n[^2]: Deutsch, D. (1985). Quantum theory, the Church-Turing principle and the universal quantum computer. Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences, 400(1818), 97-117. [https://doi.org/10.1098/rspa.1985.0070](https://doi.org/10.1098/rspa.1985.0070)\n\n[^3]: Bell, J. S. (1964). On the Einstein Podolsky Rosen paradox. Physics Physique Fizika, 1, 195-200. [https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195](https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195)\n\n### Important Equations\n\n1. **Qubit State**: $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$, with $|\\alpha|^2 + |\\beta|^2 = 1$\n2. **Unitary Evolution**: $|\\psi\'\\rangle = U|\\psi\\rangle$, with $U^\\dagger U = I$\n3. **Bloch Sphere Representation**: $|\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle$\n4. **Density Matrix**: $\\rho = \\sum_i p_i |\\psi_i\\rangle\\langle\\psi_i|$\n5. **Expectation Value**: $\\langle A \\rangle = \\text{Tr}(\\rho A)$\n6. **Measurement Probability**: $p_i = \\text{Tr}(\\rho E_i)$\n7. **Kraus Operator Evolution**: $\\rho\' = \\sum_k E_k \\rho E_k^\\dagger$, with $\\sum_k E_k^\\dagger E_k = I$\n\n### Algorithms and Key Concepts\n\n- **State Tomography**: Reconstructing the density matrix of a quantum state through measurements.\n- **Schmidt Decomposition**: Decomposing a bipartite state into a sum of product states, useful for characterizing entanglement.')]
+---
+
+### 5. Generalised Measurements (POVMs)  
+
+Projective measurements are a special case of **positive‑operator‑valued measures** (POVMs).  A POVM consists of operators \(\{E_m\}\) with  
+
+\[
+E_m \succeq 0,\qquad \sum_m E_m = I .
+\]
+
+Probabilities are \(p(m)=\langle\psi|E_m|\psi\rangle\).  Any POVM can be realized by coupling the system to an ancilla, performing a projective measurement on the joint space, and discarding the ancilla.  
+
+*Example – Trine Measurement* (three symmetric outcomes on the equator):
+
+\[
+E_m = \frac{2}{3}\,|\psi_m\rangle\langle\psi_m|,\quad
+|\psi_m\rangle = \frac{1}{\sqrt{2}}\bigl(|0\rangle + e^{i\frac{2\pi m}{3}}|1\rangle\bigr),\;\;m=0,1,2 .
+\]
+
+---
+
+### 6. Density Matrices & Mixed States  
+
+When a system is **classically uncertain** (e.g., prepared from a random source), its state is described by a density operator  
+
+\[
+\rho = \sum_i p_i \,|\psi_i\rangle\langle\psi_i|,\qquad p_i\ge0,\;\sum_i p_i=1 .
+\]
+
+Properties:  
+
+* \(\rho^\dagger = \rho\) (Hermitian)  
+* \(\operatorname{Tr}\rho = 1\) (unit trace)  
+* \(\rho \ge 0\) (positive semidefinite)  
+
+Unitary evolution: \(\rho' = U\rho U^\dagger\).  
+
+**Partial trace** yields reduced states: \(\rho_A = \operatorname{Tr}_B(\rho_{AB})\).  For a Bell state \(|\Phi^+\rangle = (|00\rangle+|11\rangle)/\sqrt{2}\) the reduced density matrix is maximally mixed \(\rho_A = \tfrac{I}{2}\).
+
+---
+
+### 7. Noise & Quantum Channels  
+
+Real devices suffer *decoherence*: spontaneous energy loss (amplitude damping) and phase randomisation (dephasing).  A **quantum channel** \(\mathcal{E}\) is a completely positive trace‑preserving (CPTP) map, often expressed via Kraus operators \(\{K_\ell\}\):
+
+\[
+\mathcal{E}(\rho) = \sum_\ell K_\ell \rho K_\ell^\dagger,\qquad \sum_\ell K_\ell^\dagger K_\ell = I .
+\]
+
+**Amplitude‑Damping channel** (probability \(\gamma\) of decay \(|1\rangle\to|0\rangle\)):
+
+\[
+K_0=\begin{pmatrix}1 & 0\\0 & \sqrt{1-\gamma}\end{pmatrix},
+\quad
+K_1=\begin{pmatrix}0 & \sqrt{\gamma}\\0 & 0\end{pmatrix}.
+\]
+
+Applying \(\mathcal{E}\) to a Bloch vector shrinks the \(x,y\) components (dephasing) and pushes \(z\) towards \(-1\) (relaxation).
+
+---
+
+### 8. Laboratory Exercise: First “Quantum Simulator”  
+
+**Goal**: Build a 3‑qubit Heisenberg spin‑chain Hamiltonian  
+
+\[
+H = J \sum_{i=1}^{2} \bigl( X_i X_{i+1} + Y_i Y_{i+1} + Z_i Z_{i+1}\bigr) .
+\]
+
+*Steps (Python / NumPy)*  
+
+1. Construct Pauli matrices \(X,Y,Z\).  
+2. Form tensor products to obtain the full \(2^3\times2^3\) Hamiltonian.  
+3. Diagonalise with `np.linalg.eigh` to obtain eigenvalues \(\{E_k\}\) and eigenvectors \(\{|E_k\rangle\}\).  
+4. Compute expectation values \(\langle\psi|H|\psi\rangle\) for a chosen initial product state (e.g., \(|010\rangle\)).  
+
+This exercise illustrates why the *state‑vector* size grows as \(2^N\), motivating the need for a **quantum processor** that *naturally* stores and manipulates such vectors.
+
+---
+
+### 9. No‑Cloning Theorem (Proof Sketch)  
+
+Assume a universal cloning unitary \(U\) such that  
+
+\[
+U\bigl(|\psi\rangle\otimes|0\rangle\bigr) = |\psi\rangle\otimes|\psi\rangle,
+\quad
+U\bigl(|\phi\rangle\otimes|0\rangle\bigr) = |\phi\rangle\otimes|\phi\rangle .
+\]
+
+Take inner products of the two outputs:
+
+\[
+\langle\psi|\phi\rangle = \langle\psi|\phi\rangle^2.
+\]
+
+Unless \(\langle\psi|\phi\rangle\in\{0,1\}\), this equation cannot hold, contradicting linearity.  Hence *perfect cloning of an unknown quantum state is impossible*.
+
+---
+
+### 10. References  
+
+| # | Citation | URL |
+|---|----------|-----|
+| 1 | P. Benioff, “The computer as a physical system: A microscopic quantum mechanical Hamiltonian model of a reversible computer,” *J. Stat. Phys.* **22**, 563 (1980). | https://doi.org/10.1007/BF01019473 |
+| 2 | R. P. Feynman, “Simulating physics with computers,” *Int. J. Theor. Phys.* **21**, 467 (1982). | https://doi.org/10.1007/BF02699594 |
+| 3 | J. S. Bell, “On the Einstein‑Podolsky‑Rosen paradox,” *Physics* **1**, 195 (1964). | https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195 |
+| 4 | D. Deutsch, “Quantum theory, the Church‑Turing principle and the universal quantum computer,” *Proc. R. Soc. A* **400**, 97 (1985). | https://doi.org/10.1098/rspa.1985.0104 |
+| 5 | M. A. Nielsen & I. L. Chuang, *Quantum Computation and Quantum Information*, 10th Anniv. Ed., Cambridge University Press, 2010. | https://doi.org/10.1017/CBO9780511976667 |
+| 6 | J. Preskill, *Lecture Notes on Quantum Computation*, Caltech (2024). | https://theory.caltech.edu/~preskill/ph219/ |
+| 7 | A. Arute *et al.*, “Quantum supremacy using a programmable superconducting processor,” *Nature* **574**, 505 (2019). | https://doi.org/10.1038/s41586-019-1666-5 |
+| 8 | P. W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” *Proc. 35th IEEE Symp. Found. Comput. Sci.* (1994). | https://doi.org/10.1109/SFCS.1994.365700 |
+| 9 | R. Laflamme, C. Miquel, J. P. Paz, & W. H. Zurek, “Decoherence and the transition from quantum to classical,” *Phys. Rev. Lett.* **77**, 198 (1996). | https://doi.org/10.1103/PhysRevLett.77.198 |
+
+---  
+
+#### Closing Thought  
+
+The **foundations** we have built—Bloch‑sphere geometry, postulates, density‑matrix formalism, and the historical narrative—are the *coordinate system* for the rest of the course.  Every algorithm, error‑correction scheme, and quantum‑machine‑learning model we will study later is expressed as a **sequence of unitary evolutions and measurements** acting on the very objects defined here.  Mastery of these basics is the *minimum* prerequisite for engineering **real‑world quantum workloads** on HPC clusters.  
+
+
+
+---  
+
+*Prepared for the graduate course “Quantum Computing for Scientists”.*

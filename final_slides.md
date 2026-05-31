@@ -1,1055 +1,958 @@
-## Slide‑by‑Slide Plan (Markdown)
+Since you requested a **Markdown slide specification** for a classroom lecture, I have formatted this using **Marp** (Markdown Presentation Ecosystem) syntax. This is the industry standard for converting Markdown into high-quality, professional PDF or HTML slides.
 
----  
+You can render this by installing the **Marp for VS Code** extension or using the [Marp CLI](https://marp.app/).
 
-### Slide 1 – Module 1: Foundations of Quantum Information  
-**Bullet content**  
-- Goal: set the stage for quantum‐information theory and its computational implications.  
-- Emphasize why quantum mechanics reshapes information processing at the graduate level.  
+```markdown
+---
+marp: true
+theme: uncover
+class: invert
+paginate: true
+backgroundColor: #0d1117
+style: |
+  section {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-align: left;
+  }
+  h1 { color: #58a6ff; }
+  h2 { color: #79c0ff; border-bottom: 1px solid #30363d; }
+  h3 { color: #d2a8ff; }
+  code { background-color: #161b22; color: #ff7b72; }
+  blockquote {
+    background: #161b22;
+    border-left: 10px solid #58a6ff;
+    padding: 0.5em 10px;
+    font-style: italic;
+  }
+  table {
+    font-size: 0.6em;
+    width: 100%;
+  }
+  footer { font-size: 0.4em; }
+---
 
-**Speaker notes**  
-- Briefly remind students that “information” here means the *state* of a physical system that can be prepared, manipulated, and measured.  
-- Point out that the rest of the module builds on the four postulates that follow.  
-
-**Visual / diagram suggestion**  
-- Timeline graphic (small) spanning 1980 → 2024 highlighting key milestones (will be expanded on the next slide).  
-
----  
-
-### Slide 2 – Historical Milestones (1980 – 2024)  
-**Bullet content**  
-- **1982** – R. P. Feynman: *Simulating physics with computers* (concept of quantum simulators).  
-- **1982** – Paul Benioff: First quantum‑computer model (quantum Turing machine prototype).  
-- **1985** – D. Deutsch: Formal quantum Turing machine & quantum parallelism.  
-- **1994** – P. Shor: Shor’s factoring algorithm (exponential speed‑up).  
-- **2010** – Nielsen & Chuang: Standard textbook *Quantum Computation and Quantum Information* (central reference).  
-- **2024** – J. Preskill: Lecture notes (modern pedagogical synthesis, open online).  
-
-**Speaker notes**  
-- Stress the rapid progression: from early *conceptual* papers to concrete algorithms and textbook consolidation.  
-- Mention that each milestone introduced new formalism or demonstrated a computational advantage.  
-
-**Visual / diagram suggestion**  
-- Horizontal timeline with icons (paper, algorithm, textbook). Include DOI/URL footnote markers[^1][^2][^3][^4][^5].  
-
----  
-
-### Slide 3 – Postulates of Quantum Mechanics (Overview)  
-**Bullet content**  
-1. **State Space** – Vectors in a Hilbert space.  
-2. **Unitary Evolution** – Schrödinger dynamics.  
-3. **Projective Measurement** – Collapse via projection operators.  
-4. **Density‑Matrix Description** – Mixed‑state formalism.  
-
-**Speaker notes**  
-- Explain that these four postulates are *axioms*; all later quantum‑information concepts are derived from them.  
-- Highlight that postulates 3 & 4 enable a rigorous probabilistic description of information processing.  
-
-**Visual / diagram suggestion**  
-- 2‑column table mapping “Postulate” → “Key mathematical object” (ket, unitary U, projector Pₘ, density ρ).  
-
----  
-
-### Slide 4 – Postulate 1: Quantum State Space  
-**Bullet content**  
-- System state represented by a normalized ket \(|\psi\rangle\) ∈ \(\mathcal{H}\).  
-- Hilbert space \(\mathcal{H}\) is a complex vector space equipped with an inner product.  
-- Normalization: \(\langle\psi|\psi\rangle = 1\).  
-
-**Speaker notes**  
-- Emphasize that “state” is *complete* information about the system; no hidden variables are assumed.  
-- Mention that for composite systems the space is the tensor product \(\mathcal{H}_A\otimes\mathcal{H}_B\).  
-
-**Visual / diagram suggestion**  
-- Sketch of a vector inside a 2‑D complex plane labeled “Hilbert space”.  
-
----  
-
-### Slide 5 – Postulate 2: Unitary Evolution  
-**Bullet content**  
-- Time evolution given by the Schrödinger equation:  
-  \[ i\hbar\,\frac{d}{dt}|\psi(t)\rangle = H|\psi(t)\rangle \]  
-- Formal solution: \(|\psi'(t)\rangle = U(t)\,|\psi(0)\rangle\) with  
-  \[ U(t)=e^{-iHt/\hbar} \] (unitary operator).  
-
-**Speaker notes**  
-- Clarify that \(U(t)\) preserves inner products → probability conservation.  
-- In quantum‑information circuits we work with *discrete* unitaries (gate matrices), which are just sampled instances of the continuous \(U(t)\).  
-
-**Visual / diagram suggestion**  
-- Flowchart: “Initial ket → (apply U) → Final ket \(|\psi'\rangle\)”.  
-
----  
-
-### Slide 6 – The Qubit  
-**Bullet content**  
-- Two‑level system: basis \(|0\rangle,|1\rangle\).  
-- General pure state: \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\), \(\alpha,\beta\in\mathbb{C}\).  
-- Normalization: \(|\alpha|^{2}+|\beta|^{2}=1\).  
-- Bloch‑sphere representation:  
-  - \(x = 2\operatorname{Re}(\alpha^{*}\beta)\)  
-  - \(y = 2\operatorname{Im}(\alpha^{*}\beta)\)  
-  - \(z = |\alpha|^{2}-|\beta|^{2}\).  
-
-**Speaker notes**  
-- Show how any pure qubit corresponds to a point on the surface of the unit sphere.  
-- Mention that global phase is irrelevant; the Bloch sphere captures the *relative* phase.  
-
-**Visual / diagram suggestion**  
-- 3‑D Bloch sphere with vector pointing to a generic state; annotate \(x, y, z\) axes.  
-
----  
-
-### Slide 7 – Postulate 3: Projective Measurement  
-**Bullet content**  
-- Measurement described by a set of orthogonal projectors \(\{P_{m}\}\) satisfying \(\sum_{m}P_{m}=I\).  
-- Outcome \(m\) occurs with probability  
-  \[ p(m)=\langle\psi|P_{m}|\psi\rangle .\]  
-- Post‑measurement (collapsed) state:  
-  \[ |\psi_{m}\rangle = \frac{P_{m}\,|\psi\rangle}{\sqrt{\langle\psi|P_{m}|\psi\rangle}} .\]  
-
-**Speaker notes**  
-- Emphasize the *probabilistic* nature: measurement extracts classical information at the cost of disturbing the quantum state.  
-- Relate to qubit: measuring in the computational basis uses \(P_{0}=|0\rangle\langle0|\) and \(P_{1}=|1\rangle\langle1|\).  
-
-**Visual / diagram suggestion**  
-- Diagram of a qubit Bloch vector collapsing onto the \(z\)-axis after a computational‑basis measurement.  
-
----  
-
-### Slide 8 – Postulate 4: Density Matrices (Mixed States)  
-**Bullet content**  
-- For a statistical ensemble \(\{p_{i},|\psi_{i}\rangle\}\):  
-  \[ \rho = \sum_{i} p_{i}\,|\psi_{i}\rangle\langle\psi_{i}| .\]  
-- Properties: \(\mathrm{Tr}(\rho)=1\), \(\rho\ge 0\).  
-- Pure state ↔ \(\rho^{2}=\rho\); mixed state ↔ \(\rho^{2}\neq\rho\).  
-
-**Speaker notes**  
-- Explain that density matrices are indispensable when dealing with decoherence, partial trace, or when the system is entangled with an environment.  
-- Mention the convenience of the trace rule for expectation values: \(\langle A\rangle = \mathrm{Tr}(\rho A)\).  
-
-**Visual / diagram suggestion**  
-- Two side‑by‑side depictions: (left) pure‑state Bloch vector (point on sphere); (right) mixed‑state Bloch *ball* (cloud of points).  
-
----  
-
-### Slide 9 – Entanglement & Bell States  
-**Bullet content**  
-- Entanglement: non‑factorizable joint state of two (or more) subsystems.  
-- Canonical Bell basis (maximally entangled):  
-  \[
-  \begin{aligned}
-  |\Phi^{\pm}\rangle &= \frac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle),\\
-  |\Psi^{\pm}\rangle &= \frac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle).
-  \end{aligned}
-  \]  
-- Schmidt decomposition (bipartite): any \(|\Psi\rangle_{AB}\) can be written \(\sum_{k}\lambda_{k}\,|u_{k}\rangle_{A}|v_{k}\rangle_{B}\) with \(\lambda_{k}\ge0\).  
-
-**Speaker notes**  
-- Highlight that Bell states demonstrate perfect correlations irrespective of measurement basis—a core resource for teleportation and superdense coding.  
-- Briefly note how Schmidt coefficients quantify entanglement (e.g., entropy of reduced state).  
-
-**Visual / diagram suggestion**  
-- Table of Bell states with corresponding circuit diagram (Hadamard + CNOT).  
-
----  
-
-### Slide 10 – References  
-**Bullet content**  
-- [^1] R. P. Feynman, *Simulating physics with computers*, **Int. J. Theor. Phys.** 21 (6/7), 467‑488 (1982). DOI: https://doi.org/10.1007/BF02650179  
-- [^2] D. Deutsch, *Quantum theory, the Church‑Turing principle and the universal quantum computer*, **Proc. R. Soc. A** 400, 97‑117 (1985). DOI: https://doi.org/10.1098/rspa.1985.0070  
-- [^3] P. W. Shor, *Algorithms for quantum computers: Discrete logarithms and factoring*, **Proc. 35th Symp. Foundations of Computer Science**, 124‑134 (1994). DOI: https://doi.org/10.1109/SFCS.1994.365700  
-- [^4] M. A. Nielsen & I. L. Chuang, *Quantum Computation and Quantum Information*, 10th ed., Cambridge University Press (2010).  
-- [^5] J. Preskill, *Lecture Notes for Quantum Computation*, Caltech (2024). URL: http://theory.caltech.edu/~preskill/ph229/  
-
-**Speaker notes**  
-- Encourage students to keep these sources handy; many contain deeper derivations of the equations shown today.  
-
----  
-
-**Notes on Notation**  
-- Throughout the slides the evolved state is denoted \(|\psi'\rangle = U(t)|\psi\rangle\) (consistent with the user’s request).  
-
-**End of slide plan**
+# Module 1: Foundations & History
+## From Turing to Feynman
+### Why a quantum computer is inevitable
 
 ---
 
-## Slide‑by‑Slide Plan (Markdown)
+## 1. The Physical Nature of Computation
 
----  
+- **Classical Abstraction**: The Turing Machine (finite-state control + binary tape).
+- **The Physical Reality**: Every logical operation is a physical event (transistors, optical switches).
+- **Landauer’s Principle (1961)**: Erasing a bit incurs a minimum energetic cost.
 
-### Slide 1 – Title & Overview  
-**Title:** *Module 2 – Quantum Gates & Circuit Models*  
+$$\Delta E_{\min} = k_B T \ln 2$$
 
-**Bullet Content**  
-- Quantum circuit model = primary framework for quantum algorithms  
-- Visual‑/gate‑level view → design, analyze, simulate circuits  
-- Today’s focus:  
-  1. Historical origins (Solovay‑Kitaev)  
-  2. Core single‑ and two‑qubit gates  
-  3. Circuit‑level concepts (Euler decomposition, QFT, simplification)  
-
-**Speaker Notes**  
-- Emphasise why a *circuit* picture is more intuitive than abstract matrix algebra.  
-- Mention that the model underpins practically every quantum SDK (Qiskit, Cirq, Braket).  
-
-**Visual / Diagram Suggestion**  
-- High‑resolution image of a generic quantum circuit (e.g., a Qiskit “QuantumCircuit” screenshot showing a few qubits with gates).  
-- URL example: `https://qiskit.org/documentation/_static/img/quantum_circuit.png`  
-
----  
-
-### Slide 2 – Historical Context  
-**Title:** *From Theory to Constructive Algorithms*  
-
-**Bullet Content**  
-- **1995 – Solovay & Kitaev** – proved any single‑qubit unitary can be approximated with *polylog* \(1/ε\) gates from a *fixed universal set*【1】.  
-- **2005 – Dawson & Nielsen** – gave an explicit **constructive algorithm** to achieve the approximation with concrete gate sequences【2】.  
-- Universal quantum computation = *single‑qubit universality* + *any entangling two‑qubit gate* (e.g., CNOT).  
-
-**Speaker Notes**  
-- Clarify the theorem’s guarantee: “given ε, there exists a sequence of ≤ O(logⁿ(1/ε)) gates approximating the target”.  
-- Highlight the practical impact: it justifies using a small native gate set on hardware and compiling arbitrary gates into it.  
-
-**Visual / Diagram Suggestion**  
-- Timeline graphic (1995 → 2005 → today) with icons for “theorem”, “algorithm”, “hardware”.  
-- Use a simple vector illustration (can be made with Canva or Powerpoint).  
-
----  
-
-### Slide 3 – The Pauli Gate Family  
-**Title:** *Pauli X, Y, Z – Rotations on the Bloch Sphere*  
-
-**Bullet Content**  
-- **X (σₓ)** – 180° rotation about **X‑axis**. Matrix: \(\begin{pmatrix}0&1\\1&0\end{pmatrix}\).  
-- **Y (σ_y)** – 180° rotation about **Y‑axis**. Matrix: \(\begin{pmatrix}0&-i\\i&0\end{pmatrix}\).  
-- **Z (σ_z)** – 180° rotation about **Z‑axis**. Matrix: \(\begin{pmatrix}1&0\\0&-1\end{pmatrix}\).  
-- Basis change: \(X = HZH,\; Y = SHS^\dagger\) (useful for gate synthesis).  
-
-**Speaker Notes**  
-- Show the Bloch‑sphere picture: each Pauli flips the qubit to the antipodal point along its axis.  
-- Mention that Pauli gates are *Clifford* and form the backbone of many error‑correction protocols.  
-
-**Visual / Diagram Suggestion**  
-- Bloch‑sphere diagram with arrows indicating the X, Y, Z rotations (Qiskit Bloch‑sphere image: `https://qiskit.org/documentation/_static/img/bloch_sphere.png`).  
-
----  
-
-### Slide 4 – Hadamard Gate  
-**Title:** *Creating Superposition – The H Gate*  
-
-**Bullet Content**  
-- Matrix: \( H = \frac{1}{\sqrt{2}}\!\begin{pmatrix}1&1\\1&-1\end{pmatrix}\).  
-- Maps \(|0\rangle \mapsto \frac{|0\rangle+|1\rangle}{\sqrt{2}}\) and \(|1\rangle \mapsto \frac{|0\rangle-|1\rangle}{\sqrt{2}}\).  
-- Core for *Hadamard layers* in algorithms (e.g., QFT, Deutsch‑Jozsa).  
-
-**Speaker Notes**  
-- Emphasise the geometric view: a 90° rotation about the **X + Z** axis, sending poles to the equator.  
-- Note hardware reality: many superconducting chips implement H as a calibrated microwave pulse.  
-
-**Visual / Diagram Suggestion**  
-- Animation (GIF) of a Bloch‑sphere vector undergoing the H transformation (e.g., `https://qiskit.org/documentation/_static/img/hadamard.gif`).  
-
----  
-
-### Slide 5 – Controlled‑NOT (CNOT) Gate  
-**Title:** *Two‑Qubit Entangling Primitive*  
-
-**Bullet Content**  
-- Matrix (ordered as \(|00\rangle,|01\rangle,|10\rangle,|11\rangle\)):  
-  \[
-  \text{CNOT}= 
-  \begin{pmatrix}
-  1&0&0&0\\
-  0&1&0&0\\
-  0&0&0&1\\
-  0&0&1&0
-  \end{pmatrix}
-  \]  
-- Action: flips target qubit **iff** control qubit = |1⟩.  
-- Enables universal computation when combined with any single‑qubit universal set.  
-
-**Speaker Notes**  
-- Demonstrate entanglement generation: \( \text{CNOT}(H|0\rangle\otimes|0\rangle) = \frac{|00\rangle+|11\rangle}{\sqrt{2}} \).  
-- Mention hardware-specific implementations (e.g., cross‑resonance for superconducting qubits).  
-
-**Visual / Diagram Suggestion**  
-- Qiskit circuit snippet: `qc.cx(0,1)` rendered as an image (`https://qiskit.org/documentation/_static/img/cx_gate.png`).  
-
----  
-
-### Slide 6 – Quantum Circuit Model Overview  
-**Title:** *From Gates to Algorithms*  
-
-**Bullet Content**  
-- **Circuit = ordered list of gate operations** on a register of qubits.  
-- Represented by **circuit diagrams** (time flows left‑to‑right).  
-- Alternative formalism: **unitary matrix product** \(U = G_m \cdots G_2 G_1\).  
-- Benefits: intuitive visualization, modular composition, amenable to automatic compilation.  
-
-**Speaker Notes**  
-- Stress that the model is *equivalent* to the quantum Turing machine model (proved by Bernstein & Vazirani).  
-- Point out that most quantum software stacks compile high‑level algorithms into a concrete circuit.  
-
-**Visual / Diagram Suggestion**  
-- Example circuit containing H, CNOT, and measurement gates (Qiskit image).  
-
----  
-
-### Slide 7 – Euler Angle Decomposition  
-**Title:** *Expressing Any Single‑Qubit Unitary*  
-
-**Bullet Content**  
-- General unitary (ignoring global phase): \(U = R_z(\gamma)\,R_y(\beta)\,R_z(\alpha)\).  
-- **Rₖ(θ)** = \(e^{-i\theta\sigma_k/2}\) for \(k∈\{x,y,z\}\).  
-- Mapping to Pauli axes:  
-  - \(α\) = rotation about **Z** (phase)  
-  - \(β\) = rotation about **Y** (polar angle)  
-  - \(γ\) = rotation about **Z** (final phase)  
-- Enables synthesis: any gate = three rotations → can be compiled into native set (e.g., \(R_z\) + \(R_x\) via Hadamard).  
-
-**Speaker Notes**  
-- Derive quickly from the *ZYZ* decomposition theorem.  
-- Show that a **U(θ,φ,λ)** gate in Qiskit is exactly this decomposition with parameters (α, β, γ) = (λ, θ, φ).  
-
-**Visual / Diagram Suggestion**  
-- Bloch‑sphere with three sequential rotation arcs labelled \(R_z(α)\), \(R_y(β)\), \(R_z(γ)\).  
-
----  
-
-### Slide 8 – Quantum Fourier Transform (QFT)  
-**Title:** *The QFT – Core of Shor & Phase‑Estimation*  
-
-**Bullet Content**  
-- Definition:  
-  \[
-  \text{QFT}|x\rangle = \frac{1}{\sqrt{N}}\sum_{y=0}^{N-1} e^{2\pi i xy/N}\,|y\rangle
-  \]  
-- Implemented with **Hadamard + controlled‑phase** gates.  
-- Depth reduction: **O(n)** using parallel, non‑overlapping controlled‑phase layers (see “butterfly” pattern).  
-- Hardware requirement: ability to apply **simultaneous** two‑qubit gates on disjoint qubit pairs.  
-
-**Speaker Notes**  
-- Walk through the 3‑qubit QFT circuit, highlighting the “swap” at the end.  
-- Mention that many superconducting devices can schedule parallel CR gates, achieving the O(n) depth in practice.  
-
-**Visual / Diagram Suggestion**  
-- 3‑qubit QFT circuit diagram (Qiskit image: `https://qiskit.org/documentation/_static/img/qft_circuit.png`).  
-
----  
-
-### Slide 9 – Circuit Simplification Techniques  
-**Title:** *Optimising Quantum Circuits*  
-
-**Bullet Content**  
-- **Gate cancellation** – adjacent inverses (e.g., \(H H = I\)).  
-- **Commutation rules** – move commuting gates past each other to enable cancellations.  
-- **Merge single‑qubit rotations** – combine consecutive \(R_z\) or \(R_x\) into a single rotation.  
-- **Template matching** – replace sub‑circuits with lower‑gate equivalents (e.g., Toffoli → 6 CNOT + single‑qubit).  
-
-**Speaker Notes**  
-- Stress that simplification reduces error rates (fewer gates → lower decoherence).  
-- Show a concrete *before/after* Qiskit‑generated example.  
-
-**Visual / Diagram Suggestion**  
-- Side‑by‑side images:  
-  1️⃣ Original circuit (many CNOTs)  
-  2️⃣ Optimised circuit after `transpile(..., optimization_level=3)`.  
-  URLs: `https://qiskit.org/documentation/_static/img/circuit_before.png` and `.../circuit_after.png`.  
-
----  
-
-### Slide 10 – Key Equations & Algorithms (Reference Sheet)  
-**Title:** *Essential Formulas*  
-
-**Bullet Content**  
-- **Solovay‑Kitaev Theorem** – \( \forall\,U\in SU(2),\ \exists\) sequence of ≤ \(O(\log^c(1/ε))\) gates approximating \(U\) within ε (c≈3.97).  
-- **Euler Decomposition** – \(U = R_z(γ)R_y(β)R_z(α)\).  
-- **QFT Transform** – \( \text{QFT} = \frac{1}{\sqrt{N}}\sum_{x,y} e^{2π i xy/N} |y⟩⟨x| \).  
-- **Constructive SK Algorithm** – Dawson‑Nielsen recursive approach (see Ref [2]).  
-
-**Speaker Notes**  
-- Provide a quick “cheat‑sheet” handout reference for students.  
-- Mention where to find proofs (Nielsen & Chuang, Chapter 4).  
-
-**Visual / Diagram Suggestion**  
-- Table layout (markdown) with equation, short description, and reference number.  
-
----  
-
-### Slide 11 – References & Further Reading  
-**Title:** *Bibliography*  
-
-**Bullet Content**  
-1. **Solovay & Kitaev (1995)** – *Quantum computations: algorithms and error correction* – arXiv: `quant-ph/9508027`.  
-2. **Dawson & Nielsen (2005)** – *The Solovay‑Kitaev algorithm* – arXiv: `quant-ph/0505030`.  
-3. **Nielsen & Chuang (2010)** – *Quantum Computation and Quantum Information* (Cambridge).  
-4. **Qiskit Documentation – Circuit Visualisation** – <https://qiskit.org/documentation/stubs/qiskit.circuit.QuantumCircuit.html>.  
-
-**Speaker Notes**  
-- Encourage students to explore the Qiskit tutorials for hands‑on circuit building.  
-- Point out that the SK theorem is the theoretical foundation for *gate compilation* tools.  
-
-**Visual / Diagram Suggestion**  
-- QR‑code linking to the Qiskit documentation page (can be generated with any QR tool).  
-
----  
-
-## Formatting Notes for the Final Markdown Document
-- Use `### Slide N – Title` headings.  
-- Under each slide, keep the four sections (**Bullet Content**, **Speaker Notes**, **Visual / Diagram Suggestion**) as bolded sub‑headings.  
-- Keep bullet density **moderate** (3‑6 items per slide) to avoid overload.  
-- Visual suggestions include a direct URL; when the slide deck is built in a tool (e.g., PowerPoint, Reveal.js), replace the URL with the actual image.  
-
----  
-
-**End of slide specification**.
+> *Where $k_B$ is Boltzmann’s constant and $T$ is the ambient temperature.*
 
 ---
 
-**Module 3 – Key Quantum Algorithms**  
-*Graduate‑level slide‑by‑slide plan (Markdown)*  
+## 1. The Complexity Barrier
 
----  
+- **The Crisis**: Simulating many-body quantum systems.
+- **The Scaling Problem**: A spin-$1/2$ chain of length $N$ requires $O(2^N)$ memory.
+- **The Fermion Problem**: Classical Monte-Carlo fails due to the **Sign Problem** (exponential variance).
 
-### Slide 1 – Title & Overview  
-**Title:** Module 3: Key Quantum Algorithms  
-
-**Bullet content**  
-- Quantum algorithms = computational paradigm exploiting superposition & entanglement  
-- Focus: Deutsch‑Jozsa, Simon, Grover, Shor  
-- How we evaluate them → **query complexity** & **asymptotic speedups**  
-
-**Speaker notes**  
-- Emphasize the “paradigm shift” notion – not just faster, but fundamentally different resource model.  
-- Mention that we will repeatedly return to the oracle model as a unifying framework.  
-
-**Visual/diagram suggestion**  
-- Simple schematic: classical vs. quantum oracle box, with arrows showing “queries” (classical many → quantum single).  
-
----  
-
-### Slide 2 – Algorithmic Paradigm: Query Complexity  
-**Title:** Query‑Complexity Lens  
-
-**Bullet content**  
-- Oracle (black‑box) \(f\) supplies answers to queries; cost measured in number of queries.  
-- Classical lower bounds vs. quantum upper bounds for the same oracle.  
-- Deutsch‑Jozsa & Simon showcase *exponential* query‑complexity advantage.  
-- Grover gives a *quadratic* advantage; Shor’s period‑finding gives exponential speed‑up in a different resource model (time).  
-
-**Speaker notes**  
-- Define deterministic vs. bounded‑error classical query models briefly.  
-- Explain why query complexity isolates the “quantum part” of an algorithm, stripping away implementation details.  
-
-**Visual/diagram suggestion**  
-- Table comparing classical vs. quantum query counts for each algorithm (rows = algorithm, columns = queries).  
-
----  
-
-### Slide 3 – Deutsch‑Jozsa Algorithm  
-**Title:** Deutsch‑Jozsa: Constant vs. Balanced  
-
-**Bullet content**  
-- **Problem:** Promise that Boolean function \(f:\{0,1\}^n\to\{0,1\}\) is *constant* or *balanced*; decide which.  
-- **Classical deterministic:** \(2^{n-1}+1\) queries in worst case.  
-- **Quantum:** 1 query to the oracle.  
-- **Circuit:**  
-  1. Apply \(H^{\otimes n}\) to input register.  
-  2. Oracle \(U_f\).  
-  3. Apply second \(H^{\otimes n}\).  
-  4. Measure all qubits.  
-- **Key equation:** \(\displaystyle |\psi_{\text{final}}\rangle = \frac{1}{2^{n}}\sum_{x}(-1)^{f(x)}|x\rangle\).  
-
-**Speaker notes**  
-- Walk through the intuition: interference cancels amplitudes for balanced functions, leaving \(|0\rangle^{\otimes n}\) only for constant.  
-- Stress that the algorithm is *exact* – no probability of error.  
-
-**Visual/diagram suggestion**  
-- Full quantum circuit diagram (input → H → Oracle → H → Measurement) with annotation of the final measurement outcome.  
-
----  
-
-### Slide 4 – Simon’s Algorithm  
-**Title:** Simon’s Algorithm – Hidden‑Mask Problem  
-
-**Bullet content**  
-- **Problem:** Find hidden string \(s\) such that \(f(x)=f(y)\) iff \(x\oplus y\in\{0,s\}\).  
-- **Classical lower bound:** \(\Omega(2^{n/2})\) queries.  
-- **Quantum:** \(O(n)\) oracle queries → exponential speed‑up.  
-- **Procedure:**  
-  1. Prepare \(\frac{1}{\sqrt{2^{n}}}\sum_x|x\rangle|f(x)\rangle\).  
-  2. Measure second register → collapse to superposition \(|x\rangle+|x\oplus s\rangle\).  
-  3. Apply \(H^{\otimes n}\) to first register → obtain random \(y\) with \(y\cdot s =0 \ (\text{mod }2)\).  
-  4. Collect \(n-1\) independent equations → solve linear system for \(s\).  
-
-**Speaker notes**  
-- Highlight the role of *quantum parallelism* (step 1) and *interference* (step 3).  
-- Mention that the algorithm is the conceptual predecessor of Shor’s period‑finding.  
-
-**Visual/diagram suggestion**  
-- Two‑stage diagram: (a) superposition + oracle, (b) measurement → linear equations visualized as a matrix.  
-
----  
-
-### Slide 5 – Grover’s Search Algorithm  
-**Title:** Grover’s Algorithm – Quadratic Speed‑up  
-
-**Bullet content**  
-- **Problem:** Unstructured search in set of size \(N=2^{n}\). Find marked item.  
-- **Classical expected queries:** \(\Theta(N)\).  
-- **Quantum:** \(\Theta(\sqrt{N})\) oracle calls (optimal).  
-- **Core loop (Grover iteration):**  
-  1. Oracle \(U_w\): flips phase of marked state \(|w\rangle\).  
-  2. Diffusion (inversion about the mean) operator \(D = 2|\!s\!\rangle\langle s\!| - I\).  
-- **State after \(k\) iterations:**  
-  \[
-  |\psi_k\rangle = \cos\!\Big((2k+1)\frac{\theta}{2}\Big)\,|s\rangle + \sin\!\Big((2k+1)\frac{\theta}{2}\Big)\,|w\rangle,
-  \]  
-  with \(\theta = 2\arcsin(1/\sqrt{N})\).  
-
-**Speaker notes**  
-- Derive intuitively: each iteration rotates the state vector toward \(|w\rangle\) by angle \(\theta\).  
-- Mention optimal number of iterations ≈ \(\pi/(4\theta)\).  
-
-**Visual/diagram suggestion**  
-- Bloch‑sphere style illustration of the rotation of the state vector toward the marked state.  
-
----  
-
-### Slide 6 – Shor’s Algorithm (Integer Factorization)  
-**Title:** Shor’s Algorithm – Period Finding → Factoring  
-
-**Bullet content**  
-- **Goal:** Factor composite integer \(N\).  
-- **Classical best:** Sub‑exponential (general number field sieve).  
-- **Quantum:** Polynomial‑time via period‑finding.  
-- **Two phases:**  
-  1. **Quantum sub‑routine:** Compute superposition \(\frac{1}{\sqrt{r}}\sum_{j=0}^{r-1}|j\rangle|a^{j}\bmod N\rangle\) and apply QFT to first register → measurement yields \(\tilde{s}=s/r\) (fraction approximating \(s/r\)).  
-  2. **Classical post‑processing:** Use continued‑fraction expansion to recover period \(r\); compute \(\gcd(a^{r/2}\pm1,N)\) → non‑trivial factor.  
-- **Key QFT equation:**  
-  \[
-  \text{QFT}_N|x\rangle = \frac{1}{\sqrt N}\sum_{y=0}^{N-1}e^{2\pi i xy/N}|y\rangle.
-  \]  
-
-**Speaker notes**  
-- Emphasize that QFT is the core quantum advantage; the rest is classical arithmetic.  
-- Briefly note success probability considerations (choose random \(a\) coprime to \(N\) → period even, etc.).  
-
-**Visual/diagram suggestion**  
-- Circuit block diagram: (a) modular exponentiation oracle, (b) QFT block, (c) measurement → classical continued‑fraction step.  
-
----  
-
-### Slide 7 – Historical Milestones & References  
-**Title:** Timeline & Further Reading  
-
-**Bullet content**  
-- 1982 – Feynman proposes quantum simulation.  
-- 1985 – Deutsch introduces quantum Turing machine.  
-- 1994 – Deutsch‑Jozsa & Shor papers (exponential speed‑ups).  
-- 1994 – Simon’s algorithm (first exponential query‑complexity gain).  
-- 1996 – Grover’s quadratic search algorithm.  
-- Core textbooks & seminal papers (Nielsen & Chuang, Shor 1994, Grover 1996, etc.).  
-
-**Speaker notes**  
-- Place each algorithm in its historical context; stress how early results built the foundation for later breakthroughs (e.g., Simon → Shor).  
-
-**Visual/diagram suggestion**  
-- Horizontal timeline with icons for each milestone; footnote style list of DOI links.  
-
----  
-
-### Slide 8 – Conclusions & Outlook  
-**Title:** Take‑aways & Future Directions  
-
-**Bullet content**  
-- Quantum query‑complexity illustrates *provable* advantages.  
-- Deutsch‑Jozsa & Simon are pedagogical “toy” proofs; Grover & Shor are algorithmic workhorses.  
-- Open problems: optimal quantum algorithms for NP‑hard search, quantum machine‑learning primitives, fault‑tolerant implementations.  
-- Next module: Quantum error correction & fault‑tolerant architectures.  
-
-**Speaker notes**  
-- Reinforce that the algorithms studied are not merely curiosities but templates for many modern quantum protocols.  
-- Encourage students to dive into the references for rigorous proofs.  
-
-**Visual/diagram suggestion**  
-- Flowchart linking today’s algorithms to future topics (error correction → logical qubits → scalable algorithms).  
-
----  
-
-**Formatting notes for the final deck**  
-
-- Use **MathJax** syntax for all equations (`\( ... \)` for inline, `$$ ... $$` for display).  
-- Keep bullet density moderate (3–5 points per slide).  
-- Speaker notes can be placed in a separate *Notes* pane in PowerPoint/Keynote or as hidden Markdown blocks (`<!-- Note: ... -->`).  
-- Visual suggestions are intended for the slide designer; source diagrams can be generated with Qiskit circuit visualizer or TikZ for equations.
+![w:500 h:250](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Bloch_sphere.svg/500px-Bloch_sphere.svg.png)
+*Feynman's Insight: If nature is quantum, we need quantum hardware to simulate it.*
 
 ---
 
-**Slide Deck – “Quantum Error Correction & Fault Tolerance”**  
-*Graduate‑level lecture (Module 4)*  
+## 2. Historical Milestones
 
----  
+| Year | Event | Significance |
+| :--- | :--- | :--- |
+| **1980** | Benioff | Mapping computation to quantum dynamics. |
+| **1982** | Feynman | Argued classical simulation is inefficient. |
+| **1985** | Deutsch | Formulated the *Universal Quantum Computer*. |
+| **1994** | Shor | Demonstrated exponential speed-up. |
+| **2019** | Google | Empirical "Quantum Supremacy" (Sycamore). |
 
-### Slide 1 – Title & Learning Goals  
+---
 
-**Title**  
-- *Quantum Error Correction & Fault‑Tolerant Quantum Computing*  
+## 3. The Qubit: Mathematics
 
-**Bullet Content (moderate density)**  
-- Why quantum error correction (QEC) is indispensable  
-- Stabilizer formalism – the lingua‑franca of QEC  
-- Canonical codes: 3‑qubit bit‑flip, 9‑qubit Shor, surface code  
-- Syndrome extraction & lookup‑table decoding (Qiskit demo)  
-- Fault‑tolerance threshold theorem & practical implications  
+A single qubit exists in a 2D Hilbert space:
+$$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$$
 
-**Speaker Notes**  
-- Open with a quick recap of decoherence and noise sources in current hardware.  
-- Emphasise that QEC is the *only* known route to scalable quantum computation.  
-- Preview the structure of the lecture: theory → examples → implementation → fault tolerance.  
+**Constraints:**
+- $\alpha, \beta \in \mathbb{C}$
+- $|\alpha|^2 + |\beta|^2 = 1$ (Normalization)
 
-**Visual/Diagram Suggestion**  
-- High‑level schematic: “noisy qubits → encoder → logical qubit → decoder → error‑free output”.  
+**Bloch Sphere Coordinates:**
+Mapping the state to a unit sphere:
+- $x = 2\text{Re}(\alpha^* \beta)$
+- $y = 2\text{Im}(\alpha^* \beta)$
+- $z = |\alpha|^2 - |\beta|^2$
 
----  
+---
 
-### Slide 2 – Historical Timeline of QEC & Fault Tolerance  
+## 3. Geometry & Measurement
 
-**Title**  
-- *Milestones in Quantum Error Correction*  
+![w:400 h:400](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Bloch_sphere.svg/500px-Bloch_sphere.svg.png)
 
-**Bullet Content**  
-- 1995 – Shor introduces the 9‑qubit code (first code correcting arbitrary single‑qubit errors).  
-- 1996 – Steane publishes stabilizer codes; Gottesman formalises the stabilizer framework.  
-- 1996 – Bennett *et al.* explore mixed‑state entanglement & QEC basics.  
-- **1997 – Aharonov & Ben‑Or** prove the **threshold theorem** (constant error‑rate fault tolerance).  
-- **1998 – Knill, Laflamme & Zurek** improve the threshold bound and introduce recursive concatenation.  
-- 2000s – Surface code proposals (Kitaev 1997, later refined) → high‑threshold, 2‑D layout.  
+- **Unitary Gates**: Rotations of the Bloch vector.
+- **Pauli-X**: $\pi$ rotation about the x-axis (Bit-flip).
+- **Measurement**: Projective measurement onto computational basis:
+  - $p(0) = \frac{1+z}{2}$
+  - $p(1) = \frac{1-z}{2}$
 
-**Speaker Notes**  
-- Highlight the logical progression: from code construction (Shor, Steane) → abstract formalism (Gottesman) → robustness guarantees (threshold theorem).  
-- Stress that the 1997/1998 papers set the theoretical foundation for today’s surface‑code experiments.  
+---
 
-**Visual/Diagram Suggestion**  
-- Horizontal timeline graphic with year markers; use icons for “code”, “theorem”, “surface lattice”.  
+## 4. Postulates of Quantum Mechanics
 
----  
+| # | Postulate | Operational Meaning |
+| :--- | :--- | :--- |
+| **1** | **State Space** | Vectors $|\psi\rangle$ in Hilbert space $\mathcal{H}$. |
+| **2** | **Unitary Evolution** | $U^\dagger U = I$; deterministic, reversible. |
+| **3** | **Measurement** | Projection $P_m$; outcome probability $p(m)=\langle\psi|P_m|\psi\rangle$. |
+| **4** | **Composite Systems** | Tensor product $\bigotimes \mathcal{H}_i$; enables **entanglement**. |
 
-### Slide 3 – 3‑Qubit Bit‑Flip (Repetition) Code  
+---
 
-**Title**  
-- *3‑Qubit Bit‑Flip Code*  
+## 5. Generalized Measurements (POVMs)
 
-**Bullet Content**  
-- Encodes one logical qubit → three physical qubits.  
-- **Stabilizers**  
-  - \(S_{1}=Z_{1}Z_{2}\)  
-  - \(S_{2}=Z_{2}Z_{3}\)  
-- **Logical operators**  
-  - \(X_{L}=X_{1}\) (any single‑qubit X may serve)  
-  - \(Z_{L}=Z_{1}Z_{2}Z_{3}\)  
-- Detects/corrects any single **bit‑flip** error (X).  
+Projective measurements are a subset of **POVMs**.
 
-**Speaker Notes**  
-- Derive the codewords \(|0_{L}\rangle = |000\rangle,\ |1_{L}\rangle = |111\rangle\).  
-- Explain how measuring \(S_{1}\) and \(S_{2}\) yields a two‑bit syndrome that pinpoints the erroneous qubit.  
-- Mention that this is the simplest **stabilizer code**, paving the way for more complex constructions.  
+**Definition:**
+A set of operators $\{E_m\}$ where:
+- $E_m \succeq 0$ (Positive)
+- $\sum_m E_m = I$ (Completeness)
 
-**Visual/Diagram Suggestion**  
-- Circuit diagram: three data qubits + two ancilla measuring \(Z_{1}Z_{2}\) and \(Z_{2}Z_{3}\).  
+**Example: Trine Measurement**
+Three symmetric outcomes on the Bloch equator:
+$$E_m = \frac{2}{3}|\psi_m\rangle\langle\psi_m|$$
 
----  
+---
 
-### Slide 4 – Stabilizer Formalism Overview  
+## 6. Density Matrices & Mixed States
 
-**Title**  
-- *Stabilizer Formalism*  
+Used when describing **classical uncertainty** in quantum systems.
 
-**Bullet Content**  
-- Code space defined as the +1 eigenspace of an **abelian group** \(\mathcal{S}\) of Pauli operators.  
-- Generators \(S_{i}\) satisfy \([S_{i},S_{j}]=0\) \(\forall i,j\).  
-- **Stabilizer condition:** \(S_{i}\,|\psi\rangle = |\psi\rangle\) for all generators.  
-- Logical operators \(L\) commute with all \(S_{i}\) but are **not** in \(\mathcal{S}\).  
-- Syndrome = eigenvalues \(\pm1\) measured for each \(S_{i}\).  
+$$\rho = \sum_i p_i |\psi_i\rangle\langle\psi_i|$$
 
-**Speaker Notes**  
-- Emphasise the linear‑algebraic viewpoint: \(\mathcal{S}\) defines a subspace of \(\mathbb{C}^{2^{n}}\).  
-- Mention that the number of encoded qubits \(k = n - \text{rank}(\mathcal{S})\).  
-- Briefly connect to CSS codes (X‑type & Z‑type stabilizers) – a prelude to the Shor code.  
+**Key Properties:**
+1. **Hermitian**: $\rho^\dagger = \rho$
+2. **Unit Trace**: $\text{Tr}(\rho) = 1$
+3. **Positive Semidefinite**: $\rho \ge 0$
 
-**Visual/Diagram Suggestion**  
-- Table listing a generic stabilizer group, with columns “Generator”, “Eigenvalue (+1)”, “Physical meaning”.  
+**Entanglement Check:**
+The partial trace $\text{Tr}_B(\rho_{AB})$ reveals if a subsystem is "maximally mixed" (e.g., a Bell state).
 
----  
+---
 
-### Slide 5 – 9‑Qubit Shor Code (Concatenated Bit‑Flip & Phase‑Flip)  
+## 7. Noise & Quantum Channels
 
-**Title**  
-- *9‑Qubit Shor Code*  
+Real hardware suffers from **Decoherence**.
 
-**Bullet Content**  
-- **Encoding:** 3 blocks of 3 qubits each → total 9 physical qubits.  
-- **Stabilizers** (representative set)  
-  - X‑type: \(S_{1}=X_{1}X_{2}X_{3}X_{4}X_{5}X_{6}\), \(S_{2}=X_{4}X_{5}X_{6}X_{7}X_{8}X_{9}\)  
-  - Z‑type: \(S_{3}=Z_{1}Z_{2}\), \(S_{4}=Z_{2}Z_{3}\), …, \(S_{8}=Z_{8}Z_{9}\) (pairwise Z stabilizers inside each block)  
-- **Logical operators** (corrected)  
-  - \(Z_{L}=Z_{1}Z_{2}\dots Z_{9}\)  
-  - \(X_{L}=X_{1}X_{2}\dots X_{9}\) (equivalently, transversal X across each inner block).  
-- Corrects **any single‑qubit error** (X, Y, or Z).  
+**The Kraus Representation (CPTP Map):**
+$$\mathcal{E}(\rho) = \sum_\ell K_\ell \rho K_\ell^\dagger$$
 
-**Speaker Notes**  
-- Explain concatenation: inner 3‑qubit phase‑flip code protects against Z errors; outer 3‑qubit bit‑flip protects against X errors.  
-- Show how the full set of 8 stabilizers yields an 8‑bit syndrome diagnosing any one‑qubit error.  
-- Mention the code distance \(d=3\) → can correct up to \(\lfloor (d-1)/2 \rfloor =1\) error.  
+**Amplitude Damping (Energy Loss):**
+- $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix}$
+- $K_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}$
 
-**Visual/Diagram Suggestion**  
-- 3×3 grid layout of qubits with colour‑coded X‑type (horizontal) and Z‑type (vertical) stabilizer connections.  
+*Effect: The Bloch vector shrinks and drifts toward $|0\rangle$.*
 
----  
+---
 
-### Slide 6 – Qiskit Demo: Syndrome Extraction & Lookup‑Table Decoding  
+## 8. Lab: The Heisenberg Spin-Chain
 
-**Title**  
-- *Implementing the Shor Code in Qiskit*  
+**Objective:** Simulate a 3-qubit Hamiltonian in Python.
 
-**Bullet Content**  
-- **Circuit layout:** 9 data qubits + 8 ancilla (3 for X‑type, 5 for Z‑type).  
-- **Syndrome extraction** – CX gates for X‑type, CZ gates for Z‑type.  
-- **Lookup table** maps 8‑bit syndrome → Pauli error string (e.g., `'XIIIIIIII'`).  
-- **Execution** on Aer `qasm_simulator`; decode and apply correction classically.  
+$$H = J \sum_{i=1}^{2} (X_i X_{i+1} + Y_i Y_{i+1} + Z_i Z_{i+1})$$
 
-**Speaker Notes**  
-- Walk through the code line‑by‑line, emphasizing the ancilla allocation and measurement ordering.  
-- Stress that the lookup table can be generated automatically for all 9×3=27 single‑qubit Pauli errors; we show a minimal illustrative subset.  
-- Highlight that in real hardware one would replace the classical lookup with a fast decoder (e.g., MWPM for surface code).  
+**Workflow:**
+1. Construct Pauli matrices $X, Y, Z$.
+2. Generate full $8 \times 8$ Hamiltonian via tensor products.
+3. Diagonalize using `np.linalg.eigh`.
+4. Observe the **exponential growth** of the state vector.
 
-**Complete Qiskit Snippet (executable)**  
+---
 
-```python
-from qiskit import QuantumCircuit, Aer, execute
+## 9. The No-Cloning Theorem
 
-# ---------- Parameters ----------
-n_data = 9                         # data qubits
-n_anc = 8                          # ancilla: 3 X‑type + 5 Z‑type
-total = n_data + n_anc
+**Theorem:** You cannot perfectly copy an unknown quantum state.
 
-# ---------- Circuit ----------
-circuit = QuantumCircuit(total, n_anc)
+**Proof Sketch by Contradiction:**
+1. Assume a unitary $U$ exists such that $U(|\psi\rangle|0\rangle) = |\psi\rangle|\psi\rangle$.
+2. For two states $|\psi\rangle$ and $|\phi\rangle$:
+   $$\langle\psi|\phi\rangle = \langle\psi|\phi\rangle^2$$
+3. This holds **only** if $\langle\psi|\phi\rangle$ is $0$ or $1$.
 
-# ---- X‑type syndrome extraction (ancilla 0‑2) ----
-# S1 = X1X2X3X4X5X6, S2 = X4X5X6X7X8X9
-for q in (0, 1, 2, 3, 4, 5):
-    circuit.cx(q, 9)               # ancilla 0
-for q in (3, 4, 5, 6, 7, 8):
-    circuit.cx(q, 10)              # ancilla 1
-circuit.measure([9, 10, 11], [0, 1, 2])   # ancilla 2 unused (placeholder)
+**Conclusion:** Linearity forbids universal cloning.
 
-# ---- Z‑type syndrome extraction (ancilla 3‑7) ----
-# Pairwise Z stabilizers within each 3‑qubit block
-pairs = [(0, 1), (1, 2), (3, 4), (4, 5), (6, 7), (7, 8)]
-ancilla = 12
-for i, (a, b) in enumerate(pairs):
-    circuit.cz(a, b)
-    circuit.measure(ancilla + i, 3 + i)
+---
 
-# ---------- Lookup table (example subset) ----------
-# 8‑bit syndrome → Pauli error string on the 9 data qubits
-syndrome_to_error = {
-    '00000000': 'IIIIIIIII',   # no error
-    '10000000': 'XIIIIIIII',   # X on qubit 0
-    '01000000': 'IXIIIIIII',   # X on qubit 1
-    '00100000': 'IIXIIIIII',   # X on qubit 2
-    # ... fill out remaining 26 single‑qubit Pauli errors …
-}
+## 10. Summary & Closing
 
-# ---------- Execute ----------
-backend = Aer.get_backend('qasm_simulator')
-job = execute(circuit, backend, shots=1024)
-counts = job.result().get_counts()
-# Take the most frequent outcome as the syndrome
-syndrome = max(counts, key=counts.get)
-error = syndrome_to_error.get(syndrome, 'IIIIIIIII')
-print(f"Syndrome: {syndrome} → Correction: {error}")
+- **Foundations**: Geometry (Bloch), Postulates, and Density Matrices.
+- **The Reality**: Noise and Decoherence are the primary engineering hurdles.
+- **The Goal**: Mastery of these basics is the prerequisite for building real-world quantum workloads on HPC.
+
+**Next Lecture: Quantum Algorithms & Circuit Complexity**
+
+---
+
+<footer>Quantum Computing for Scientists | Module 1</footer>
 ```
 
-**Visual/Diagram Suggestion**  
-- Screenshot of the Qiskit circuit (or a schematic with labelled ancilla groups).  
+---
 
----  
+Here is the converted Markdown slide specification, formatted for a professional classroom lecture (compatible with HackMD/Marp). I have organized the content into logical slide breaks, utilized LaTeX for all mathematical expressions, and included placeholders for visual aids.
 
-### Slide 7 – Fault‑Tolerance & Threshold Theorem  
+```markdown
+---
+marp: true
+theme: uncover
+class: invert
+paginate: true
+backgroundColor: #0d1117
+style: |
+  section {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { color: #58a6ff; }
+  h2 { color: #79c0ff; }
+  table { font-size: 0.6em; }
+  code { color: #ff7b72; }
+  footer { font-size: 0.4em; }
+---
 
-**Title**  
-- *Fault‑Tolerant Quantum Computing*  
-
-**Bullet Content**  
-- **Threshold theorem (Aharonov & Ben‑Or, 1997):**  
-  - If physical error rate \(p < p_{\text{th}}\), arbitrarily long quantum computation is possible with polylogarithmic overhead.  
-- **Knill‑Laflamme‑Zurek (1998) refinement:**  
-  - Raised practical thresholds, introduced concatenated coding schemes.  
-- **Key concepts**  
-  - **Logical error rate** scales roughly as \((p/p_{\text{th}})^{d/2}\) for distance‑\(d\) codes.  
-  - **Fault‑tolerant gate constructions** (e.g., transversal gates, magic‑state injection).  
-- **Implication:** We must keep hardware error rates **well below** the threshold (≈ 10⁻²–10⁻³ for surface code).  
-
-**Speaker Notes**  
-- Derive a back‑of‑the‑envelope estimate: for a surface code with distance 27, logical error ≈ 10⁻⁹ when physical \(p=10^{-3}\).  
-- Explain why transversal gates are “naturally” fault‑tolerant for stabilizer codes but not universal; introduce the need for magic states.  
-
-**Visual/Diagram Suggestion**  
-- Plot of logical error vs. physical error for several code distances; annotate the threshold crossing.  
-
----  
-
-### Slide 8 – Surface Code: The Workhorse of Fault Tolerance  
-
-**Title**  
-- *The 2‑D Surface Code*  
-
-**Bullet Content**  
-- Qubits arranged on a planar lattice; **nearest‑neighbour** coupling only.  
-- Two‑type stabilizers: **plaquette (X‑type)** and **star (Z‑type)** operators.  
-- **Code distance** = lattice linear size \(d\) → can correct up to \(\lfloor (d-1)/2 \rfloor\) errors.  
-- **Threshold** ≈ 1 % (some implementations report ≈ 0.75 %).  
-- Compatible with **topological** logical gates (braiding, lattice surgery).  
-
-**Speaker Notes**  
-- Mention that the surface code’s high threshold stems from its local check operators and redundancy.  
-- Briefly compare to concatenated codes (e.g., Shor) – higher overhead but lower thresholds.  
-
-**Visual/Diagram Suggestion**  
-- 2‑D lattice diagram with alternating X‑ and Z‑type stabilizers highlighted; indicate logical operators as strings crossing the lattice.  
-
----  
-
-### Slide 9 – Summary & Outlook  
-
-**Title**  
-- *Take‑aways*  
-
-**Bullet Content**  
-- QEC enables **reliable** quantum information processing despite noisy hardware.  
-- Stabilizer formalism provides a **unified language** for constructing codes.  
-- Simple codes (3‑qubit, Shor) illustrate the principles; **surface code** offers a scalable path.  
-- Fault‑tolerance hinges on **threshold**; modern superconducting/ion‑trap platforms are approaching/ surpassing it.  
-- Future directions: low‑overhead codes (e.g., LDPC), real‑time decoders, hybrid analog‑digital error mitigation.  
-
-**Speaker Notes**  
-- Encourage students to experiment with the Qiskit demo, modify the lookup table, and explore other codes (e.g., [[5,1,3]] code).  
-- Point to open research problems: improving thresholds, fault‑tolerant non‑Clifford gates, hardware‑aware code design.  
-
-**Visual/Diagram Suggestion**  
-- Flowchart linking “Hardware → Error → Stabilizer Measurement → Decoder → Correction → Logical Operation”.  
-
----  
-
-### Slide 10 – References (APA 7th Edition)  
-
-**Title**  
-- *References*  
-
-**Bullet Content**  
-- Aharonov, D., & Ben‑Or, M. (1997). *Fault‑tolerant quantum computation with constant error rate*. **Proceedings of the 29th Annual ACM Symposium on Theory of Computing**, 176‑188. https://doi.org/10.1145/258533.258560  
-
-- Bennett, C. H., DiVincenzo, D. P., Smolin, J. A., & Wootters, W. K. (1996). *Mixed‑state entanglement and quantum error correction*. **Physical Review A, 54**(4), 3824‑3851. https://doi.org/10.1103/PhysRevA.54.3824  
-
-- Gottesman, D. (1996). *Class of quantum error‑correcting codes saturating the quantum Hamming bound*. **Physical Review A, 54**(3), 1862‑1868. https://doi.org/10.1103/PhysRevA.54.1862  
-
-- Knill, E., Laflamme, R., & Zurek, W. H. (1998). *Resilient quantum computation: Error models and thresholds*. **Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences, 454**(1969), 365‑384. https://doi.org/10.1098/rspa.1998.0166  
-
-- Shor, P. W. (1995). *Scheme for reducing decoherence in quantum computer memory*. **Physical Review A, 52**(4), R2493‑R2496. https://doi.org/10.1103/PhysRevA.52.R2493  
-
-- Steane, A. M. (1996). *Error correcting codes in quantum theory*. **Physical Review Letters, 77**(5), 793‑797. https://doi.org/10.1103/PhysRevLett.77.793  
-
-- Retrieved from arXiv: https://arxiv.org/abs/quant-ph/9906129  
-
-**Speaker Notes**  
-- Remind students to cite these works when writing reports or thesis chapters.  
-- Encourage exploring the original papers for deeper proofs of the threshold theorem.  
-
----  
-
-*End of Deck*
+# Module 2: Quantum Gates & Circuits
+## *The Engineer’s Toolkit*
 
 ---
 
-**Slide Deck – Module 5: Quantum Machine Learning & HPC Integration**  
-*(HackMD‑compatible Markdown – each slide ≤ 6 bullet points; equations in LaTeX, visual suggestions in brackets)*  
+# 1. Historical Context
+### Milestones in Quantum Computing
 
----  
+| Date | Milestone | Significance |
+| :--- | :--- | :--- |
+| **1985** | *Deutsch* | First universal quantum computer model |
+| **1995** | *Barenco et al.* | $\{H, T, CNOT\}$ proven universal |
+| **1998** | *Bouwmeester et al.* | Experimental Quantum Teleportation |
+| **2000** | *Nielsen & Chuang* | Codification of the Gate Model |
+| **2004** | *Gottesman* | Stabilizer formalism formalized |
 
-## Slide 1 – Title & Overview  
-**Title:** Quantum Machine Learning & HPC Integration  
+---
 
-**Bullet Content**  
-- Intersection of quantum computing & machine‑learning  
-- Goal: exploit quantum phenomena to boost ML algorithms  
-- Rise of QML with NISQ devices (2020 – present)  
-- Hybrid quantum‑classical approaches mitigate noise & qubit limits  
+# The Gate Model Paradigm
 
-**Speaker Notes**  
-- Emphasise why QML is a *new* research frontier, not just “quantum‑enhanced AI”.  
-- Mention historic timeline: early‑2000 concepts → NISQ‑era acceleration.  
-- Set expectation: we’ll cover algorithms, training hurdles, and how HPC enables large‑scale QML.  
+> **The ISA Analogy**
+> The *gate model* is to quantum computing what the *Instruction Set Architecture* (ISA) is to classical CPUs.
 
-**Visual / Diagram Suggestion**  
-- Timeline graphic (classical ML → early QML → NISQ era) – public‑domain image from Wikimedia (≈ 150 KB).  
+**Abstraction Layers:**
+- **Physics:** Transistor/Superconducting dynamics
+- **Engineering:** Hilbert-space manipulation
+- **Computation:** Sequence of 1- and 2-qubit gates
 
----  
+---
 
-## Slide 2 – Variational Quantum Circuits (VQCs)  
-**Title:** Variational Quantum Circuits  
+# 2. Single-Qubit Rotations
 
-**Bullet Content**  
-- Parameterized quantum circuit $U(\theta)$ acting on initial state $|\psi_0\rangle$  
-- State preparation: $|\psi(\theta)\rangle = U(\theta)|\psi_0\rangle$  
-- Cost function $C(\theta)=\langle\psi(\theta)|O|\psi(\theta)\rangle$ (observable $O$)  
-- Classical optimizer updates $\theta$ to minimize $C(\theta)$  
-- Applications: classification, regression, chemistry, finance  
+All single-qubit unitaries $\in SU(2)$ are rotations on the Bloch Sphere:
 
-**Speaker Notes**  
-- Explain the hybrid loop: quantum evaluation → classical gradient‑based optimizer.  
-- Highlight that any differentiable cost can be used; common choices are expectation values of Hamiltonians.  
-- Mention that VQCs are hardware‑agnostic; they run on simulators or real NISQ devices.  
+$$U(\hat{n},\theta)=\exp\left(-i\frac{\theta}{2}\,\hat{n}\cdot\vec{\sigma}\right)$$
 
-**Visual / Diagram Suggestion**  
-- Block diagram of a VQC loop (state prep → measurement → classical optimizer → parameter update).  
+Where $\vec{\sigma}=(X,Y,Z)$ are Pauli matrices and $\hat{n}$ is a unit vector.
 
----  
+![width:500px](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Bloch_sphere.svg/400px-Bloch_sphere.svg.png)
+*Figure: The Bloch Sphere representation of a qubit state.*
 
-## Slide 3 – Quantum Approximate Optimization Algorithm (QAOA)  
-**Title:** QAOA – Solving Combinatorial Optimization  
+---
 
-**Bullet Content**  
-- Encode problem in problem Hamiltonian $H_C$ (ground state = optimal solution)  
-- Alternating unitaries:  
-  $$U(\boldsymbol\gamma,\boldsymbol\beta)=\prod_{l=1}^{p} e^{-i\beta_l H_M}\,e^{-i\gamma_l H_C}$$  
-- $H_M$ = mixing Hamiltonian (usually transverse‑field)  
-- Classical optimizer tunes angles $\{\gamma_l,\beta_l\}$ to minimize $\langle H_C\rangle$  
-- Depth $p$ controls expressivity vs. circuit depth  
+# 2.1 Common Rotation Gates
 
-**Speaker Notes**  
-- Clarify the role of the mixing Hamiltonian: creates superposition and drives exploration.  
-- Discuss trade‑off: larger $p$ → better approximation but more noise on NISQ hardware.  
-- Mention typical use‑cases: Max‑Cut, graph partitioning, portfolio optimization.  
+| Gate | Matrix | Axis & Angle |
+| :--- | :--- | :--- |
+| $R_x(\theta)$ | $\begin{pmatrix}\cos\frac{\theta}{2}&-i\sin\frac{\theta}{2}\\-i\sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}$ | $\hat{x}, \theta$ |
+| $R_y(\theta)$ | $\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}$ | $\hat{y}, \theta$ |
+| $R_z(\theta)$ | $\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}$ | $\hat{z}, \theta$ |
+| **Hadamard** $H$ | $\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ | $\frac{1}{\sqrt{2}}(X+Z)$ |
+| **Phase** $S$ | $\begin{pmatrix}1&0\\0&i\end{pmatrix}$ | $\hat{z}, \pi/2$ |
+| **$\pi/8$** $T$ | $\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$ | $\hat{z}, \pi/4$ |
 
-**Visual / Diagram Suggestion**  
-- Two‑layer circuit schematic showing $e^{-i\gamma H_C}$ and $e^{-i\beta H_M}$ blocks repeating $p$ times.  
+---
 
----  
+# 2.2 Euler-Angle Decomposition
 
-## Slide 4 – Barren Plateaus  
-**Title:** Barren Plateaus – Training Landscape Pitfall  
+Any $U \in SU(2)$ can be expressed as a $Z-Y-Z$ sequence:
 
-**Bullet Content**  
-- Gradient norm $\|\nabla C(\theta)\|$ decays exponentially with qubit count $n$  
-- Caused by concentration of measure in high‑dimensional parameter spaces  
-- Leads to flat cost surfaces → optimizer stalls  
-- Mitigation strategies:  
-  1. Localized (shallow) ansätze  
-  2. Layer‑wise training / warm‑starts  
-  3. Careful parameter initialization (e.g., Xavier‑style)  
+$$U = e^{i\alpha}\,R_z(\beta)\,R_y(\gamma)\,R_z(\delta)$$
 
-**Speaker Notes**  
-- Provide intuition: random deep circuits scramble amplitudes, making observables near‑uniform.  
-- Cite empirical studies (e.g., McClean et al., 2018).  
-- Stress that barren plateaus are a *primary* bottleneck for scaling VQCs.  
+- $\alpha$ is a global phase (physically irrelevant).
+- **Compiler Implementation:** This is the basis for pipelines like Qiskit’s `U3` gate.
 
-**Visual / Diagram Suggestion**  
-- Plot of gradient magnitude vs. circuit depth (log‑scale) illustrating exponential decay.  
+**🧪 Lab 1:**
+Compile a random single-qubit unitary to $R_zR_yR_z$ form in Qiskit. Verify fidelity $> 0.999$.
 
----  
+---
 
-## Slide 5 – Quantum‑Classical Hybrid Workflows  
-**Title:** Hybrid Quantum–Classical Pipelines  
+# 3. Multi-Qubit Controlled Gates
 
-**Bullet Content**  
-- Classical pre‑processing: data encoding, feature scaling, batch generation  
-- Quantum layer: circuit execution (simulator or hardware) for feature map / cost evaluation  
-- Classical post‑processing: optimizer step, result aggregation, model update  
-- Frameworks: **PyTorch‑Qiskit**, **TensorFlow Quantum** (high‑level APIs)  
-- Example: quantum classifier embedded in a PyTorch `nn.Module`  
+### 3.1 CNOT (Controlled-X)
+Maps $|c\rangle|t\rangle \mapsto |c\rangle|t \oplus c\rangle$:
+$$\text{CNOT} = \begin{pmatrix} 1&0&0&0 \\ 0&1&0&0 \\ 0&0&0&1 \\ 0&0&1&0 \end{pmatrix}$$
 
-**Speaker Notes**  
-- Highlight that the bulk of heavy lifting (e.g., gradient descent, data loading) stays on CPUs/GPUs.  
-- Show a short code snippet (pseudocode) of a hybrid model definition.  
-- Emphasise modularity: swap quantum backend without touching classical code.  
+### 3.2 CZ & SWAP
+$$\text{CZ} = \operatorname{diag}(1,1,1,-1) = (I \otimes H)\,\text{CNOT}\,(I \otimes H)$$
 
-**Visual / Diagram Suggestion**  
-- Flowchart: Data → Classical Pre‑proc → Quantum Execution → Classical Optimizer → Updated Parameters.  
+$$\text{SWAP} = \text{CNOT}_{12}\,\text{CNOT}_{21}\,\text{CNOT}_{12}$$
 
----  
+**🧪 Lab 2:**
+Decompose a 2-qubit unitary into CNOTs using **KAK decomposition**; find the minimal CNOT count.
 
-## Slide 6 – HPC Integration for QML  
-**Title:** Leveraging HPC for Large‑Scale QML  
+---
 
-**Bullet Content**  
-- **Simulation:** GPU‑accelerated quantum circuit simulators (e.g., Qiskit‑Aer, cuQuantum) enable >30‑qubit studies.  
-- **Parameter Optimization:** Distributed sweeps via **Slurm** or **MPI**, exploiting many cores for batch evaluations.  
-- **Data Analytics:** HPC clusters process massive classical datasets for training/testing.  
-- **Hybrid Jobs:** Combine Slurm job arrays with quantum device access (e.g., IBM Q cloud) – submit circuits as sub‑tasks.  
+# 4. Entanglement: The Resource
 
-**Speaker Notes**  
-- Explain why direct quantum hardware is still limited; simulations bridge the gap.  
-- Discuss job‑array pattern: each array element evaluates a different $\theta$ vector.  
-- Mention cost considerations: GPU nodes accelerate simulation vs. CPU‑only nodes.  
+### 4.1 Bell States
+The four maximally entangled states:
+$$|\Phi^{\pm}\rangle = \frac{|00\rangle \pm |11\rangle}{\sqrt{2}}, \quad |\Psi^{\pm}\rangle = \frac{|01\rangle \pm |10\rangle}{\sqrt{2}}$$
+*Circuit: $H$ on control $\rightarrow$ CNOT.*
 
-**Visual / Diagram Suggestion**  
-- Architecture diagram: HPC cluster → GPU nodes (simulators) ↔ Quantum cloud API ↔ Classical optimizer.  
+### 4.2 Schmidt Decomposition
+Any bipartite state $|\psi\rangle_{AB}$ can be written:
+$$|\psi\rangle = \sum_{i=1}^{r}\lambda_i\,|u_i\rangle_A\otimes|v_i\rangle_B$$
+- $r$ is the **Schmidt rank** (entanglement rank).
+- For Bell states, $r=2$ and $\lambda_i = 1/\sqrt{2}$.
 
----  
+---
 
-## Slide 7 – Conclusion & Outlook  
-**Title:** Summary & Future Directions  
+# 5. Universal Gate Set
 
-**Bullet Content**  
-- QML offers algorithmic speed‑ups for specific problems (optimization, quantum chemistry).  
-- Main challenges: NISQ noise, barren plateaus, limited qubit counts.  
-- Hybrid workflows + HPC resources mitigate current hardware constraints.  
-- Ongoing research: error‑mitigation, quantum‑aware optimizers, scalable variational ansätze.  
-- Anticipated impact: quantum‑enhanced AI pipelines in material science, finance, and drug discovery.  
+**Theorem (Barenco et al., 1995):**
+The set $\{H, T, \text{CNOT}\}$ is universal.
 
-**Speaker Notes**  
-- Re‑iterate the synergy: quantum provides *qualitative* advantages; HPC supplies *quantitative* scaling.  
-- Invite students to explore open‑source frameworks and contribute to benchmark suites.  
+**Logic:**
+1. **Decomposition:** $U$ is decomposed via Euler angles.
+2. **Density:** $T$ provides a non-Clifford phase. Repeated $T$ gates generate a dense subgroup of $U(1)$.
+3. **Approximation:** Solovay–Kitaev algorithm ensures efficiency: $\mathcal{O}(\log^{c}(1/\epsilon))$.
 
-**Visual / Diagram Suggestion**  
-- Road‑map graphic: “From NISQ → Error‑corrected → Quantum‑ready AI”.  
+**⚠️ Engineering Constraint:**
+In NISQ devices, **$T$ gates are expensive** (requiring magic-state distillation). Optimization = Minimizing $T$-count.
 
----  
+---
 
-## Slide 8 – References (Supplement)  
-**Title:** Key References  
+# 6. Quantum Teleportation
+**Protocol (Bennett et al., 1993)**
 
-**Bullet Content**  
-1. Biamonte *et al.*, “Quantum Machine Learning: A Survey”, arXiv:1611.09347.  
-2. Cerezo *et al.*, “Variational Quantum Algorithms”, arXiv:2012.09265.  
-3. Farhi *et al.*, “QAOA”, arXiv:1411.4028.  
-4. McClean *et al.*, “Barren Plateaus in Quantum Neural Network Training Landscapes”, arXiv:1803.11173.  
-5. Broughton *et al.*, “TensorFlow Quantum”, arXiv:2003.02989.  
+1. **Share:** Alice and Bob share $|\Phi^+\rangle_{AB}$.
+2. **Entangle:** Alice applies CNOT and $H$ to her unknown qubit $|\psi\rangle$ and her half of the Bell pair.
+3. **Measure:** Alice measures in computational basis $\rightarrow (m_1, m_2)$.
+4. **Communicate:** Alice sends bits $(m_1, m_2)$ to Bob classically.
+5. **Correct:** Bob applies $X^{m_1}Z^{m_2}$ to recover $|\psi\rangle$.
 
-**Speaker Notes**  
-- Encourage reading the surveys for deeper theoretical background.  
-- Point out that many papers provide open‑source code – good starting points for projects.  
+**Intuition:** Entanglement is the *channel*; classical bits are the *steering*.
 
-**Visual / Diagram Suggestion**  
-- QR codes linking to each arXiv paper (optional, for printed handouts).  
+---
 
----  
+# 7. Superdense Coding
+**Protocol (Bennett & Wiesner, 1992)**
 
-### Formatting Notes (per **quantum‑lecture‑slide‑deck** skill)  
+> **Goal:** Send 2 classical bits using only 1 physical qubit.
 
-- **LaTeX:** Inline `$…$`, display `$$…$$`.  
-- **Bullet limit:** ≤ 6 per slide (observed).  
-- **Images:** Use public‑domain URLs (< 200 KB) and right‑align with `<img src="…" style="float:right; width:250px;">`.  
-- **Git workflow:** Once the markdown is final, run:  
+1. **Pre-requisite:** Alice and Bob share a Bell pair.
+2. **Encoding:** Alice applies $X^{b_1}Z^{b_2}$ to her qubit (where $b_1, b_2$ are her message bits).
+3. **Transmission:** Alice sends her qubit to Bob.
+4. **Decoding:** Bob performs a Bell measurement to recover $(b_1, b_2)$.
 
-```bash\n\
-git add slides.md\n\
-git commit -m \"Add Module 5: QML & HPC Integration slide deck\"\n\
-git pull --rebase origin main\n\
-git push origin main\n\
-```  
+---
 
-- **Appendix:** Detailed derivations (e.g., full QAOA proof) can be placed in a supplemental `Appendix.md` file referenced from Slide 7.
+# 8. Mixed-State Formalism
+
+When classical ignorance or noise is present, we use the **Density Operator** $\rho$:
+
+$$\rho = \sum_k p_k |\psi_k\rangle\langle\psi_k|$$
+
+- **Pure State:** $\rho^2 = \rho$
+- **Mixed State:** $\text{Tr}(\rho^2) < 1$
+
+### Quantum Channels (Kraus Representation)
+$$\mathcal{E}(\rho) = \sum_{i} K_i \rho K_i^\dagger, \quad \sum_i K_i^\dagger K_i = I$$
+
+---
+
+# 8.1 Common Noise Channels
+
+| Channel | Physical Meaning | Kraus Operators |
+| :--- | :--- | :--- |
+| **Amplitude Damping** | Energy loss ($T_1$) | $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix}, K_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}$ |
+| **Phase Damping** | Dephasing ($T_2$) | $K_0 = \sqrt{1-\lambda}I, K_1 = \sqrt{\lambda}Z$ |
+| **Depolarizing** | Total decoherence | $K_0 = \sqrt{1-p}I, K_{1,2,3} = \sqrt{p/3}(X,Y,Z)$ |
+
+---
+
+# 9. Hardware Design Trade-offs
+
+### Depth vs. Width
+
+- **Depth:** Sequential gate layers $\rightarrow$ determines runtime and decoherence exposure.
+- **Width:** Number of active qubits $\rightarrow$ governs connectivity and crosstalk.
+
+**The NISQ Design Rule:**
+$$\text{Target depth } d \lesssim \frac{T_2}{\tau_{\text{gate}}}$$
+
+- $T_2$: Qubit dephasing time.
+- $\tau_{\text{gate}}$: Average gate duration ($\approx 20\text{ns}$ for transmons).
+
+---
+
+# 10. Summary of Core Algorithms
+
+| Algorithm | Core Pattern | Primary Resource |
+| :--- | :--- | :--- |
+| **Interferometer** | $H \rightarrow \text{Phase} \rightarrow H$ | Interference |
+| **Entangler** | $H \rightarrow \text{CNOT}$ | Bell States |
+| **Synthesis** | $R_z\text{-}R_y\text{-}R_z$ + CNOT + $T$ | Universality |
+| **Teleportation** | CNOT, $H$, Measurement, Pauli | Quantum Comm. |
+| **Superdense Coding** | Pauli Ops on Bell pair | Capacity Doubling |
+
+---
+
+# References
+
+1. Nielsen & Chuang, *Quantum Computation and Quantum Information*, Cambridge Univ. Press (2010).
+2. Deutsch, *Proc. R. Soc. A* **400**, 97 (1985).
+3. Barenco et al., *Phys. Rev. A* **52**, 3457 (1995).
+4. Bennett et al., *Phys. Rev. Lett.* **70**, 1895 (1993).
+5. Gottesman, *Stabilizer Codes*, arXiv:quant-ph/9705052 (1997).
+```
+
+---
+
+This Markdown specification is designed for use with slide generation tools (like Marp, Pandoc, or Reveal.js). It follows a professional, academic aesthetic suitable for a graduate-level physics lecture.
+
+```markdown
+---
+marp: true
+theme: uncover
+class: invert
+paginate: true
+backgroundColor: #0d1117
+style: |
+  section {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  h1 { color: #58a6ff; }
+  h2 { color: #79c0ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+  h3 { color: #ff7b72; }
+  code { background-color: #161b22; color: #d2a8ff; }
+  blockquote { 
+    background: #161b22; 
+    border-left: 5px solid #58a6ff; 
+    padding: 10px; 
+    font-style: italic;
+  }
+  table { width: 100%; font-size: 0.7em; }
+  footer { font-size: 0.5em; color: #8b949e; }
+---
+
+# Module 3: Key Algorithms
+## "Where the Magic Happens"
+**Quantum Computing for Scientists**
+*Graduate-level Lecture Series*
+
+---
+
+## 1. The Quantum Algorithm Blueprint
+### The Universal Paradigm
+
+- **Oracle Model:** Black-box unitary $U_f|x\rangle|y\rangle = |x\rangle|y \oplus f(x)\rangle$
+- **Phase Kick-back:** Query registers acquire phase $(-1)^{f(x)}$ for interference.
+- **Interference:** Constructive (answer) vs. Destructive (noise/wrong answers).
+- **Amplitude Amplification:** Rotating state vectors toward the "good" subspace.
+- **Classical Post-processing:** Using Euclidean algorithms or Continued Fractions to extract results.
+
+> **Intuition:** Prepare a global superposition, query once, and engineer interference so that only the correct answer survives measurement.
+
+---
+
+## 2. Deutsch-Jozsa (DJ)
+### The Complexity Prototype
+
+**The Problem:**
+Decide if $f: \{0,1\}^n \to \{0,1\}$ is **Constant** or **Balanced** using exactly **one** query.
+
+**The Circuit ($n+1$ qubits):**
+```text
+|0⟩^⊗n ──H───┬───U_f───┬───H─── [Measure]
+            │         │
+|1⟩    ──H──┴─────────┴───────── (Phase Kick-back)
+```
+
+**Mathematical Result:**
+Measuring $|0\dots0\rangle$ $\iff$ $f$ is constant.
+Otherwise, $f$ is balanced.
+
+**Complexity Gap:**
+- **Classical:** $\Theta(2^{n-1}+1)$ queries (Worst case)
+- **Quantum:** $1$ query, $O(n)$ gates
+
+---
+
+## 3. Bernstein-Vazirani (BV)
+### Hiding a Secret
+
+**The Problem:**
+Find an unknown $n$-bit string $s$ hidden in an oracle:
+$$U_f|x\rangle|y\rangle = |x\rangle|y \oplus (s \cdot x)\rangle$$
+
+**The Quantum Advantage:**
+While a classical computer requires $n$ queries (one for each bit), the BV algorithm extracts the entire string $s$ in **one single query**.
+
+**Mechanism:**
+The circuit is identical to DJ, but the phase kick-back maps the state directly to $|s\rangle$ upon measurement.
+
+---
+
+## 4. Quantum Fourier Transform (QFT)
+### The Engine of Periodicity
+
+**Definition:**
+For $N = 2^n$:
+$$\text{QFT}_N|x\rangle = \frac{1}{\sqrt{N}}\sum_{y=0}^{N-1} e^{2\pi i xy/N}|y\rangle$$
+
+**Key Metrics:**
+- **Gate Count:** $O(n^2)$
+- **Depth:** $O(n)$
+- **Circuitry:** Hadamard gates + Controlled-phase rotations $R_k$ + Bit-reversal (SWAP) network.
+
+**Core Roles:**
+1. **Period-finding** (The heart of Shor's)
+2. **Phase Estimation** (The heart of HHL)
+
+---
+
+## 5. Shor’s Algorithm
+### Breaking RSA via Period Finding
+
+**The Strategy:**
+Reduce factoring to **Order Finding**.
+1. Find $r$ such that $a^r \equiv 1 \pmod N$.
+2. Use $\gcd(a^{r/2} \pm 1, N)$ to extract factors.
+
+**The Quantum Subroutine:**
+Apply $U_a|x\rangle = |ax \pmod N\rangle$ to a superposition, then use **QFT** to extract the period $r$ from the phase.
+
+**Complexity:**
+- **Quantum:** $O((\log N)^3)$ (Polylogarithmic)
+- **Classical:** Exponential (General Number Field Sieve)
+
+---
+
+## 6. Grover’s Search
+### Amplitude Amplification
+
+**The Problem:**
+Search an unsorted database of $N=2^n$ items for a marked element $x^*$.
+
+**The Iteration ($G$):**
+$$G = (2|\psi\rangle\langle\psi| - I)U_f$$
+*Geometric Interpretation:* Each step rotates the state vector toward the solution $|x^*\rangle$.
+
+**Performance:**
+- **Quantum Complexity:** $\Theta(\sqrt{N})$
+- **Classical Complexity:** $\Theta(N)$
+- **Optimality:** Proven optimal for unstructured search.
+
+---
+
+## 7. Quantum Phase Estimation (QPE)
+### Estimating Unitary Eigenvalues
+
+**Goal:**
+Given $U|u\rangle = e^{2\pi i \phi}|u\rangle$, find $\phi$ to $t$ bits of precision.
+
+**The Workflow:**
+1. **Superposition:** Hadamard on counting register.
+2. **Phase Encoding:** Controlled-$U^{2^j}$ operations.
+3. **Inverse QFT:** Convert phase information into computational basis.
+4. **Measurement:** Direct readout of binary expansion of $\phi$.
+
+**Applications:**
+- Hamiltonian Simulation
+- Order-finding
+- HHL Algorithm
+
+---
+
+## 8. HHL Algorithm
+### Solving Linear Systems ($Ax = b$)
+
+**The Goal:**
+Prepare a state proportional to $A^{-1}|b\rangle$ for a sparse, Hermitian matrix $A$.
+
+**The Pipeline:**
+1. **State Prep:** Encode $|b\rangle$ into qubits.
+2. **QPE:** Extract eigenvalues $\lambda_j$.
+3. **Conditional Rotation:** Rotate ancilla by $\theta \propto 1/\lambda_j$.
+4. **Uncompute & Measure:** Post-select on ancilla $|1\rangle$.
+
+**Constraint Warning:**
+- Result is a **quantum state**, not the vector itself.
+- Efficiency depends on the **condition number** $\kappa$.
+
+---
+
+## 9. Comparative Summary
+
+| Algorithm | Core Primitive | Speed-up | Resource |
+| :--- | :--- | :--- | :--- |
+| **DJ** | Interference | Exponential | $n+1$ |
+| **BV** | Phase Extraction | Linear ($n$) | $n+1$ |
+| **Shor** | QFT / Periodicity | Exponential | $\approx 2\log N$ |
+| **Grover** | Amplitude Amp. | Quadratic ($\sqrt{N}$) | $n+1$ |
+| **HHL** | QPE / Rotation | Polylog | $O(\log N) + \text{anc}$ |
+
+---
+
+## 10. Lab Roadmap
+### Weekly Hands-On Exercises
+
+- **W3.1:** Implement **DJ** in Qiskit ($n=4$).
+- **W3.2:** Extract secret string $s$ via **BV**.
+- **W3.3:** Build **QFT**; verify fidelity $\geq 0.99$.
+- **W3.4:** Simulate **Shor's** order-finding for $N=15$.
+- **W3.5:** Explore **Grover** iteration scaling.
+- **W3.6:** **QPE** of $R_z(\pi/5)$ to 5-bit precision.
+- **W3.7:** **HHL** on a $4 \times 4$ Laplacian matrix.
+
+---
+
+## Closing Thought
+
+> "All quantum algorithms share a single blueprint: **prepare a global superposition, encode the problem in a phase, and design interference that isolates the answer.**"
+
+**Next Week:** Quantum Error Correction & Noise Mitigation.
+
+---
+*Prepared for "Quantum Computing for Scientists" (Spring 2026)*
+```
+
+---
+
+# Module 4: Error Correction & Noisy Quantum Computing
+
+---
+
+## 1. Introduction: The Fragility of Nature
+### *“Nature fights back – the quantum world is fragile. To make it useful we must learn how to protect it.”*
+
+**The Evolution of Quantum Error Correction (QEC):**
+* **1995 (Shor):** Proof-of-principle; showing classical redundancy works despite No-Cloning.
+* **1996 (Steane):** Efficient CSS codes & stabilizer formalism.
+* **1997 (Gottesman):** Algebraic framework for designing Clifford codes.
+* **1998–2012 (Surface Codes):** Transition to practical, 2D local lattice architectures.
+* **2014–Present (Experimental):** Real-world demonstrations by IBM, Google, and Rigetti.
+
+**Core Concept:** QEC is not an afterthought; it is a **design principle** woven into hardware.
+
+---
+
+## 2. Physical Origins of Noise
+### Why do qubits fail?
+
+| Noise Type | Symbol | Physical Origin |
+| :--- | :---: | :--- |
+| **Relaxation** (Amplitude-damping) | $T_1$ | Energy loss (photon emission, phonon coupling). |
+| **Dephasing** (Phase-damping) | $T_2$ | Fluctuating magnetic/electric fields. |
+| **Leakage** | — | Population leaving the computational subspace (e.g., $|2\rangle$ state). |
+
+**The Kraus Representation:**
+Any error can be modeled as a sum of Kraus operators:
+$$\mathcal{E}(\rho) = \sum_i E_i \rho E_i^\dagger$$
+
+**Goal of QEC:** Identify the error operator ($E_i$) via **syndrome measurement** without collapsing the logical state.
+
+---
+
+## 3. The No-Cloning Constraint
+### Why we can't use "Classical" repetition
+
+**The Problem:**
+In classical computing, we copy bits ($0 \rightarrow 000$). In quantum mechanics, the **No-Cloning Theorem** forbids the creation of identical copies of an unknown state:
+$$U(|\psi\rangle \otimes |0\rangle) \neq |\psi\rangle \otimes |\psi\rangle$$
+
+**The Quantum Solution:**
+We cannot *copy* information, so we must **spread** it. 
+* Use **entanglement** to encode one logical qubit into many physical qubits.
+* Use **ancilla-mediated measurements** to extract error syndromes indirectly.
+
+---
+
+## 4. Stabilizer Formalism
+### The Mathematical Engine of QEC
+
+A code is defined by a **Stabilizer Group** $\mathcal{S}$ where every state $|\psi_L\rangle$ in the code space satisfies:
+$$S |\psi_L\rangle = |\psi_L\rangle \quad \forall S \in \mathcal{S}$$
+
+**Key Components:**
+* **Generators:** A minimal set of commuting Pauli operators that define the code.
+* **Logical Operators ($\bar{X}, \bar{Z}$):** Operators that manipulate the encoded information but commute with the stabilizers.
+* **Gottesman-Knill Theorem:** Clifford circuits (H, S, CNOT) are efficiently simulatable classically, making them ideal for debugging QEC protocols.
+
+---
+
+## 5. Prototype Codes: Bit & Phase Flips
+
+### 5.1 The 3-Qubit Bit-Flip Code
+* **Logical Basis:** $|0_L\rangle = |000\rangle, \quad |1_L\rangle = |111\rangle$
+* **Stabilizers:** $Z_1Z_2$ and $Z_2Z_3$
+* **Correction:** If $Z_1Z_2$ returns $-1$, an error occurred on qubit 1 or 2.
+
+### 5.2 The 3-Qubit Phase-Flip Code
+* **Logical Basis:** $|0_L\rangle = |+++\rangle, \quad |1_L\rangle = |---\rangle$
+* **Stabilizers:** $X_1X_2$ and $X_2X_3$
+* **Mechanism:** Uses the Hadamard basis to protect against phase errors.
+
+---
+
+## 6. Advanced Encoding: Shor & Steane
+
+### 6.1 The Shor 9-Qubit Code
+* **Strategy:** Concatenation (Bit-flip protection $\otimes$ Phase-flip protection).
+* **Capability:** Protects against *arbitrary* single-qubit errors.
+* **Structure:** 12 stabilizers (X-type for phase, Z-type for bit).
+
+### 6.2 The Steane [[7,1,3]] CSS Code
+* **Feature:** Self-dual construction.
+* **Advantage:** Enables **transversal gates**.
+* **Fault Tolerance:** Applying a physical CNOT to corresponding qubits performs a logical CNOT, preventing error propagation within the block.
+
+---
+
+## 7. The Threshold Theorem
+### The "Make or Break" Point of Quantum Computing
+
+**Informal Statement:**
+If physical error rate $p$ is below a critical threshold $p_{th}$, we can achieve arbitrarily low logical error rates with polylogarithmic overhead.
+
+**The Scaling Law:**
+$$p_{logical} \approx \left(\frac{p}{p_{th}}\right)^{2^L}$$
+
+**Practical Estimates (Surface Code):**
+* **Ideal Threshold:** $\sim 1\%$
+* **Realistic (Superconducting):** $10^{-3} \text{ to } 10^{-2}$
+
+| Physical Error ($p$) | Target Logical Error | Qubits per Logical Qubit |
+| :--- | :---: | :---: |
+| $10^{-3}$ | $10^{-15}$ | $\sim 1,000$ |
+| $10^{-4}$ | $10^{-15}$ | $\sim 100$ |
+
+---
+
+## 8. Characterizing Noise
+### How do we know our qubits are failing?
+
+1. **State Tomography:** Reconstruct $\rho$. *Problem:* Scales exponentially ($3^n$).
+2. **Process Tomography:** Determine the $\chi$-matrix of the quantum channel.
+3. **Randomized Benchmarking (RB):** 
+   * Applies random Clifford sequences.
+   * Measures decay of survival probability $P(m) = Ap^m + B$.
+   * **Output:** Directly yields the **Average Gate Fidelity**.
+
+**Lab Goal:** Compare device $T_1, T_2$ values with RB-derived gate fidelities.
+
+---
+
+## 9. The Surface Code Primer
+### The Leading Architecture for Scalability
+
+**Why Surface Codes?**
+* **Connectivity:** Requires only **nearest-neighbor** interactions (matches hardware).
+* **Layout:** Data qubits on lattice vertices; Ancilla qubits on faces/edges.
+
+**Error Detection Cycle:**
+1. Perform parity checks (X and Z stabilizers) via CNOTs to ancillas.
+2. Identify "defects" (pairs of flipped stabilizers).
+3. **Decoding:** Use algorithms like *Minimum-Weight Perfect Matching* to find the most likely error chain.
+
+**Scaling:** $p_{logical} \propto (p/p_{th})^{(d+1)/2}$, where $d$ is the code distance.
+
+---
+
+## 10. Summary: The Path to Reliability
+
+**The QEC Workflow:**
+1. **Identify** physical noise ($T_1, T_2$, gate errors).
+2. **Select** code (Small codes for education; Surface codes for scaling).
+3. **Implement** fault-tolerant gates (Transversal/Lattice surgery).
+4. **Characterize** via RB and continuous syndrome extraction.
+5. **Iterate:** Increase distance $d$ or improve hardware $p$.
+
+**Final Thought:** Error correction is the **bridge** from fragile NISQ devices to the robust era of Fault-Tolerant Quantum Computing.
+
+---
+
+# Module 5: Quantum Machine Learning & HPC Integration
+## Graduate-Level Lecture Series
+
+---
+
+# 1. Convergence of QC and ML
+### The Path to Quantum Advantage
+
+* **Foundational Context**
+    * **2002:** Nielsen & Chuang establish the gate-model formalism.
+    * **2017:** Biamonte et al. define the modern QML landscape.
+* **Core Motivation**
+    * ML relies heavily on linear-algebraic sub-routines (inner products, eigenvalue problems).
+    * Quantum architectures provide potential speed-ups for these specific primitives.
+* **The Objective**
+    * Formulate models on QPUs.
+    * Benchmark on HPC clusters.
+    * Critically assess "Quantum Advantage."
+
+![Quantum Computing and Machine Learning Integration](https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&q=80&w=1000)
+
+---
+
+# 2. Historical Milestones
+### Shaping the QML Landscape
+
+| Year | Milestone | Impact |
+| :--- | :--- | :--- |
+| **2008** | **HHL Algorithm** | Exponential advantage for linear systems ($Ax=b$). |
+| **2014** | **VQE & QAOA** | Hybrid quantum-classical loops for NISQ hardware. |
+| **2020-22**| **Quantum Kernels** | Data embedding in Hilbert space; addressed barren plateaus. |
+| **2023-24**| **HPC Integration** | QPU-as-accelerator models via SLURM/PBS schedulers. |
+
+---
+
+# 3. Variational Quantum Algorithms (VQAs)
+### The Workhorse of the NISQ Era
+
+* **Concept:** A hybrid loop embedding a Parametrized Quantum Circuit (PQC) as a differentiable model.
+* **The VQA Loop:**
+    1. **Initialize:** $\theta = (\theta_1, \dots, \theta_p)$.
+    2. **Execute:** Run $U(\theta)$ on QPU $\rightarrow$ State $|\psi(\theta)\rangle$.
+    3. **Measure:** Estimate cost $C(\theta) = \langle\psi(\theta)|O|\psi(\theta)\rangle$.
+    4. **Optimize:** Compute $\nabla_\theta C(\theta)$ and update $\theta$ via classical optimizer.
+
+* **Parameter-Shift Rule:**
+    Exact gradient for gates $U_j(\theta_j)=\exp(-i \theta_j G_j/2)$:
+    $$\frac{\partial C}{\partial \theta_j} = \frac{1}{2}\big[C(\theta_j+\tfrac{\pi}{2})-C(\theta_j-\tfrac{\pi}{2})\big]$$
+
+---
+
+# 4. Variational Quantum Classifier (VQC)
+### Mapping Classical Data to Quantum States
+
+* **Workflow:**
+    1. **Encoding Map $\phi(x)$:** Map classical vector $x \in \mathbb{R}^d$ to quantum state (Amplitude/Angle encoding).
+    2. **PQC $U(\theta)$:** Apply parameterized transformations.
+    3. **Readout:** Measure Pauli observable $Z$ on a designated qubit.
+* **Prediction Logic:**
+    $$\hat{y}(x;\theta)=\frac{1}{2}\big[1-\langle Z\rangle_{U(\theta)\phi(x)}\big]$$
+* **Optimization:** Minimize Binary Cross-Entropy loss $\mathcal{L}(\theta)$.
+* **Intuition:** The circuit acts as a **non-linear feature map** $\phi_{\theta}(x)$ shaped by the classical optimizer to maximize class separation.
+
+---
+
+# 5. The Barren Plateau Problem
+### The Challenge of Trainability
+
+* **The Phenomenon:** In deep, highly expressible circuits, gradients vanish exponentially.
+* **Mathematical Scaling:**
+    $$\mathbb{E}\big[\|\nabla_{\theta} C\|^2\big]\propto \frac{1}{\operatorname{poly}(2^n)}$$
+* **Mitigation Strategies:**
+    * Use **Shallow Ansätze** (limit circuit depth).
+    * Implement **Local Cost Functions** (instead of global observables).
+    * Employ **Problem-Aware Initializations** (avoid random starting points).
+
+---
+
+# 6. Quantum Kernel Methods
+### Leveraging Hilbert-Space Overlap
+
+* **Definition:** Replacing classical kernels $k(x,x')$ with quantum overlap:
+  $$\kappa(x,x') = |\langle 0|U_\phi^\dagger(x)U_\phi(x')|0\rangle|^{2}$$
+* **Quantum Kernel Estimation (QKE) Steps:**
+    1. **Run Circuit:** Measure probability of returning to $|0\rangle^{\otimes n}$ for pairs $(x_i, x_j)$.
+    2. **Matrix Assembly:** Construct Kernel Matrix $K_{ij}$.
+    3. **Classical SVM:** Solve the dual problem $\alpha^\star = \arg\max_{\alpha}\;\mathbf{1}^\top\alpha - \frac{1}{2}\alpha^\top (YKY)\alpha$.
+    4. **Predict:** $f(x)=\operatorname{sgn}\Big(\sum_i \alpha_i y_i \kappa(x_i,x) + b\Big)$.
+
+---
+
+# 7. Expressivity vs. Trainability
+### Quantum vs. Classical Kernels
+
+| Metric | Classical | Quantum |
+| :--- | :--- | :--- |
+| **Feature Dimension** | $d_{\text{class}}$ (Explicit) | $2^n$ (Implicit) |
+| **Kernel Matrix Rank** | $\le d_{\text{class}}$ | $\le 2^n$ |
+| **Sampling Cost** | $O(N^2 d_{\text{class}})$ | $O(N^2 n)$ (Shots per entry) |
+| **Noise Sensitivity** | Low (Deterministic) | High (Shot noise, decoherence) |
+
+---
+
+# 8. HPC-Enabled Hybrid Workflows
+### Integrating QPU into Supercomputing
+
+* **Architecture:**
+  `[SLURM] → [Dispatcher] → [QPU Service] → [Collector] → [Classical Optimizer]`
+* **Scaling Strategy:**
+    * **Asynchronous Calls:** Use Python/Joblib to handle QPU API latency.
+    * **Distributed Optimization:** Distribute gradient evaluations across multiple compute nodes.
+    * **Linear Speed-up:** Possible up to the QPU API rate limit.
+* **HPC Best Practices:**
+    * Implement **checkpointing** after every $N$ iterations.
+    * Use `$SCRATCH` for intermediate parameter storage.
+
+---
+
+# 9. Benchmarking & Performance
+### Critical Metrics for QML Success
+
+| Metric | Definition | NISQ Target |
+| :--- | :--- | :--- |
+| **Circuit Depth ($d$)** | Sequential layers (inc. SWAPs) | $d \le 100$ |
+| **Number of Shots ($S$)** | Samples per expectation value | $8192 - 65536$ |
+| **Wall-clock Time ($T$)** | Total optimization time | $\le 2\,$h (for $H_2$ VQE) |
+| **Fidelity ($F$)** | $\langle\psi_{\text{ideal}}|\rho_{\text{exp}}|\psi_{\text{ideal}}\rangle$ | $\ge 0.90$ (mitigated) |
+| **Speed-up ($\xi$)** | $T_{\text{class}} / T_{\text{quantum}}$ | $\approx 1.2 - 2.0$ |
+
+*Note: Apply **Error Mitigation** (Zero-Noise Extrapolation) if $p_{\text{gate}} > 10^{-3}$.*
+
+---
+
+# 10. Critical Discussion
+### When does QML actually help?
+
+1. **Data Access Model:** 
+   * Quantum kernels require efficient state preparation or **QRAM**. 
+   * Without it, classical preprocessing overhead may negate advantages.
+2. **Noise Sensitivity:** 
+   * Shot noise and gate errors increase kernel variance.
+3. **Problem Structure:** 
+   * **High-dimensional linear algebra** (e.g., HHL).
+   * **Non-convex landscapes** where quantum interference enables global exploration.
+
+**Conclusion:** A rigorous benchmarking suite against classical baselines is mandatory.
+
+---
+
+# 11. Practical Lab: Week 13
+### Hands-on Implementation
+
+* **Task 6.1: Gradient Verification**
+    * Write parameter-shift function in Qiskit.
+    * Target: Error $< 10^{-4}$ vs. finite-difference.
+* **Task 6.2: Kernel Estimation**
+    * Implement QKE on *Iris* dataset (4 qubits).
+    * Target: SVM accuracy $\approx 0.92$.
+* **Task 6.3: HPC Deployment**
+    * Run VQC training loop via SLURM.
+    * Target: 500 steps in $\approx 1.8\,$h.
+* **Task 6.4: Error Mitigation**
+    * Apply Zero-Noise Extrapolation.
+    * Target: Fidelity improvement ($0.84 \rightarrow 0.91$).
+
+**Submission:** Via GitHub Classroom (`~/workspace/qml_lab/`).

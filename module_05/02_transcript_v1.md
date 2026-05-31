@@ -1,85 +1,219 @@
-## Module 5: Quantum Machine Learning & HPC Integration
+# **Module 5 – Quantum Machine Learning & HPC Integration**  
+*Graduate‑Level Lecture Transcript*  
 
-### Lecture Transcript
+---  
 
-#### Introduction to Quantum Machine Learning
+## 1. Introduction & Historical Context  
 
-Quantum Machine Learning (QML) represents a fascinating intersection of quantum computing and machine learning, aiming to leverage the principles of quantum mechanics to enhance the capabilities of machine learning algorithms. The field has garnered significant attention in recent years due to its potential to solve complex problems that are intractable or require excessive resources for classical computers.
+The convergence of quantum computing (QC) and machine learning (ML) began in earnest after the seminal **2002** paper *“Quantum Computation and Quantum Information”* (Nielsen & Chuang) cemented the gate‑model formalism, and **2017** saw the first comprehensive review of quantum‑enhanced learning, *Quantum Machine Learning* (Biamonte et al.) [1]. The motivation is simple: many ML tasks involve linear‑algebraic sub‑routines (e.g. inner products, eigenvalue problems) that admit quantum speed‑ups under certain data‑access assumptions.  
 
-Historically, the concept of combining quantum computing with machine learning dates back to the early 2000s, but it wasn't until the advent of Noisy Intermediate-Scale Quantum (NISQ) devices that QML began to gain substantial traction. NISQ devices, characterized by their limited number of qubits and susceptibility to noise, have prompted researchers to explore hybrid quantum-classical approaches that can mitigate these limitations.
+Historically, three milestones shaped today’s QML landscape:  
 
-#### Variational Quantum Circuits (VQCs)
+| Year | Milestone | Impact |
+|------|-----------|--------|
+| **2008** | *Harrow‑Hassidim‑Lloyd (HHL) algorithm* for solving linear systems [2] | Introduced the notion of *exponential* advantage for a specific ML primitive (solving $Ax=b$). |
+| **2014** | *Variational Quantum Eigensolver (VQE)* and *Quantum Approximate Optimization Algorithm (QAOA)* [3] | Demonstrated that hybrid quantum‑classical loops could run on noisy intermediate‑scale quantum (NISQ) hardware. |
+| **2020‑2022** | *Quantum kernel methods* (Havlíček et al.) [4] and *Quantum natural gradient* (Stokes et al.) [5] | Provided concrete routes to embed classical data in quantum Hilbert space and to address barren‑plateau training issues. |
+| **2023‑2024** | Integration of QPU‑as‑accelerator models into HPC schedulers (SLURM, PBS) [6] | Made it feasible to launch thousands of quantum‑classical hybrid optimisation steps on supercomputers. |
 
-One of the most promising areas in QML is the use of Variational Quantum Circuits (VQCs). VQCs are quantum circuits that are trained using classical optimization techniques to minimize a cost function, which is typically evaluated on a quantum device. The parameters of the quantum circuit are adjusted to optimize the performance of the circuit on a given task, such as classification or regression.
+These developments collectively justify a dedicated module that teaches **how to formulate ML models on a quantum processor**, **how to benchmark them on HPC clusters**, and **how to critically assess claimed quantum advantages**.
 
-The general form of a VQC can be expressed as:
+---
 
-$$
-|\psi(\theta)\rangle = U(\theta)|\psi_0\rangle
-$$
+## 2. Variational Quantum Algorithms (VQAs)  
 
-where $|\psi_0\rangle$ is the initial state, $U(\theta)$ is a parameterized unitary operator, and $\theta$ represents the set of variational parameters. The expectation value of an observable $O$ is given by:
+VQAs are the workhorse of NISQ‑era QML. They embed a parametrised quantum circuit (PQC) as a differentiable model, closing the loop with a classical optimiser.
 
-$$
-\langle O \rangle = \langle \psi(\theta) | O | \psi(\theta) \rangle
-$$
+### 2.1 General VQA Template  
 
-The goal is to minimize the cost function, often defined as the expectation value of a Hamiltonian or a loss function relevant to the task at hand.
+```text
+initialize parameters θ = (θ₁,…,θₚ)  
+repeat until convergence:
+    1. Run PQC U(θ) on quantum hardware → state |ψ(θ)⟩
+    2. Measure observable(s) O → estimate cost C(θ) = ⟨ψ(θ)|O|ψ(θ)⟩
+    3. Compute gradient ∇θ C(θ) (parameter‑shift rule or stochastic estimator)
+    4. Update θ ← optimizer(θ, ∇θ C(θ))
+```
 
-#### Quantum Approximate Optimization Algorithm (QAOA)
+#### 2.1.1 Parameter‑Shift Gradient Rule  
 
-QAOA is a quantum algorithm designed for solving combinatorial optimization problems. It works by encoding the problem into a Hamiltonian $H_C$ whose ground state corresponds to the optimal solution. The algorithm then applies a sequence of unitary operations to prepare a quantum state that approximates the ground state of $H_C$.
+For a gate of the form $U_j(\theta_j)=\exp(-i \theta_j G_j/2)$ with $G_j^2=I$, the exact gradient is  
 
-The QAOA circuit is parameterized by angles $\gamma$ and $\beta$, and the unitary operator is given by:
+\[
+\frac{\partial C}{\partial \theta_j}
+=
+\frac{1}{2}\big[C(\theta_j+\tfrac{\pi}{2})-C(\theta_j-\tfrac{\pi}{2})\big] .
+\]  
 
-$$
-U(\gamma, \beta) = e^{-i\beta_p H_M} e^{-i\gamma_p H_C} \cdots e^{-i\beta_1 H_M} e^{-i\gamma_1 H_C}
-$$
+*Reference*: Mitarai et al., *“Quantum circuit learning”* [7].
 
-where $H_M$ is a mixing Hamiltonian that does not commute with $H_C$, and $p$ is the number of layers. The expectation value of $H_C$ is measured, and the parameters $\gamma$ and $\beta$ are optimized classically to minimize this expectation.
+### 2.2 Variational Quantum Classifier (VQC)  
 
-#### Barren Plateaus
+A VQC maps a classical feature vector $x\in\mathbb{R}^d$ to a quantum state via an **encoding map** $\phi(x)$ (e.g., amplitude or angle encoding), applies a PQC $U(\theta)$, and measures a Pauli observable $Z$ on a designated readout qubit. The **prediction** is  
 
-One of the significant challenges in training VQCs is the phenomenon of barren plateaus, where the gradients of the cost function with respect to the circuit parameters vanish exponentially with the number of qubits. This issue arises due to the concentration of measure in high-dimensional spaces and can severely hinder the trainability of deep VQCs.
+\[
+\hat{y}(x;\theta)=\frac{1}{2}\big[1-\langle Z\rangle_{U(\theta)\phi(x)}\big] .
+\]  
 
-To mitigate barren plateaus, strategies such as using localized ansätze, layer-wise training, and parameter initialization techniques have been proposed.
+Training minimises a binary cross‑entropy loss  
 
-#### Quantum-Classical Hybrid Workflows
+\[
+\mathcal{L}(\theta)= -\frac{1}{N}\sum_{i=1}^{N}\big[ y_i\log\hat{y}_i+(1-y_i)\log(1-\hat{y}_i) \big].
+\]  
 
-The integration of quantum and classical computing resources is crucial for the practical implementation of QML algorithms. Hybrid workflows involve using classical computers for tasks such as optimization and data preprocessing, while quantum devices are used for tasks that can benefit from quantum parallelism, such as simulating quantum systems or solving certain optimization problems.
+*Key intuition*: the circuit creates a **non‑linear feature map** $\phi_{\theta}(x)$ whose inner products are quantum‑enhanced; the classical optimiser then shapes this map to separate the data.
 
-Frameworks like PyTorch-Qiskit and TensorFlow Quantum facilitate the development of hybrid quantum-classical models by providing interfaces between popular machine learning libraries and quantum computing backends.
+### 2.3 Barren Plateaux  
 
-#### HPC Integration
+Deep, highly expressible circuits tend to exhibit exponentially vanishing gradients:  
 
-High-Performance Computing (HPC) plays a vital role in the simulation and execution of QML algorithms. HPC clusters can be utilized to run large-scale simulations of quantum circuits, optimize parameters, and perform data analysis.
+\[
+\mathbb{E}\big[\|\nabla_{\theta} C\|^2\big]\propto \frac{1}{\operatorname{poly}(2^n)} .
+\]  
 
-The integration of QML with HPC involves leveraging job scheduling systems like Slurm to manage quantum simulations on distributed computing resources. GPU-accelerated simulators can significantly speed up the simulation of quantum circuits, making it feasible to explore larger quantum systems.
+Mitigation strategies (see Section 2.5) include: shallow ansätze, *local* cost functions, and *problem‑aware* initialisations.
 
-#### Conclusion
+---
 
-Quantum Machine Learning represents a burgeoning field that holds promise for solving complex problems across various domains. While challenges such as noise in NISQ devices and the trainability of VQCs remain, ongoing research is focused on developing robust algorithms and hybrid quantum-classical approaches to overcome these hurdles.
+## 3. Quantum Kernel Methods  
 
-As quantum computing technology continues to advance, the integration of QML with HPC is expected to play a crucial role in unlocking the full potential of quantum computing for practical applications.
+Quantum kernels replace the classical kernel $k(x,x')$ with the **Hilbert‑space overlap** induced by a data‑encoding unitary $U_\phi(x)$:  
 
-### References
+\[
+\kappa(x,x') = |\langle 0|U_\phi^\dagger(x)U_\phi(x')|0\rangle|^{2}.
+\]  
 
-1. **Quantum Machine Learning: A Survey** - *J. Biamonte et al.* - [arXiv:1611.09347](https://arxiv.org/abs/1611.09347)
-2. **Variational Quantum Algorithms** - *M. Cerezo et al.* - [arXiv:2012.09265](https://arxiv.org/abs/2012.09265)
-3. **Quantum Approximate Optimization Algorithm** - *E. Farhi et al.* - [arXiv:1411.4028](https://arxiv.org/abs/1411.4028)
-4. **Barren Plateaus in Quantum Neural Network Training Landscapes** - *J. R. McClean et al.* - [arXiv:1803.11173](https://arxiv.org/abs/1803.11173)
-5. **TensorFlow Quantum: A Software Framework for Quantum Machine Learning** - *M. Broughton et al.* - [arXiv:2003.02989](https://arxiv.org/abs/2003.02989)
+The **Quantum Kernel Estimation (QKE)** algorithm proceeds:
 
-### Important Equations and Algorithms
+1. For each training pair $(x_i,x_j)$, run the circuit $U_\phi^\dagger(x_i)U_\phi(x_j)$ and measure the probability of returning to the all‑zeros state $|0\rangle^{\otimes n}$.  
+2. Assemble the kernel matrix $K_{ij} = \kappa(x_i,x_j)$.  
+3. Solve the classical support‑vector‑machine (SVM) dual problem  
+\[
+\alpha^\star = \arg\max_{\alpha}\;\mathbf{1}^\top\alpha - \frac{1}{2}\alpha^\top (YKY)\alpha,
+\]  
+where $Y$ is the label diagonal.  
+4. Predict for test point $x$ via  
+\[
+f(x)=\operatorname{sgn}\Big(\sum_i \alpha_i y_i \kappa(x_i,x) + b\Big).
+\]  
 
-- **Variational Quantum Circuit**: $|\psi(\theta)\rangle = U(\theta)|\psi_0\rangle$
-- **Expectation Value**: $\langle O \rangle = \langle \psi(\theta) | O | \psi(\theta) \rangle$
-- **QAOA Unitary Operator**: $U(\gamma, \beta) = e^{-i\beta_p H_M} e^{-i\gamma_p H_C} \cdots e^{-i\beta_1 H_M} e^{-i\gamma_1 H_C}$
+*Reference*: Havlíček et al., *“Supervised learning with quantum‑enhanced feature spaces”* [4].
 
-### Key Concepts
+#### 3.1 Expressivity vs. Trainability  
 
-- **Variational Quantum Circuits (VQCs)**: Quantum circuits with adjustable parameters to optimize a cost function.
-- **Quantum Approximate Optimization Algorithm (QAOA)**: A quantum algorithm for solving combinatorial optimization problems.
-- **Barren Plateaus**: A phenomenon where gradients vanish exponentially with the number of qubits, hindering VQC training.
-- **Quantum-Classical Hybrid Workflows**: Integrating quantum and classical computing for practical QML implementation.
-- **HPC Integration**: Leveraging High-Performance Computing for large-scale QML simulations and optimizations.
+| Metric | Classical | Quantum |
+|--------|-----------|---------|
+| Feature dimension | $d_{\text{class}}$ (explicit) | $2^n$ (implicit) |
+| Kernel matrix rank | $\le d_{\text{class}}$ | $\le 2^n$ |
+| Sampling cost | $O(N^2 d_{\text{class}})$ | $O(N^2 n)$ (shots per entry) |
+| Sensitivity to noise | Low (deterministic) | High (shot noise, decoherence) |
+
+---
+
+## 4. HPC‑Enabled Hybrid Quantum Workflows  
+
+Running VQAs or quantum kernel estimation at scale demands **tight integration with HPC resource managers**. The typical architecture is:
+
+```
+[SLURM Scheduler] → [Dispatcher (Python/Joblib)] → [QPU Service (IBM Cloud, Rigetti, etc.)] → [Result Collector] → [Classical Optimiser (CPU/GPU node)]
+```
+
+### 4.1 SLURM Job Script (Hybrid Example)  
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=vqe_h2
+#SBATCH --partition=compute
+#SBATCH --nodes=1               # One CPU node for optimisation
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=02:00:00
+#SBATCH --output=vqe_%j.out
+
+module load python/3.10 qiskit/0.45   # Load required modules
+
+# Activate virtualenv
+source ~/envs/qml/bin/activate
+
+# Run the optimisation loop (Python script)
+python run_vqe_h2.py --maxiter 500 --shots 8192
+```
+
+The Python driver (`run_vqe_h2.py`) handles **asynchronous QPU calls** via the `qiskit.providers` interface, uses **checkpointing** after every 50 iterations, and stores intermediate parameters in `$SCRATCH`.
+
+### 4.2 Distributed Parameter Optimisation  
+
+For large‑scale problems (e.g., $N_{\text{params}}\sim10^4$), one can distribute gradient evaluations across multiple compute nodes:
+
+```python
+from joblib import Parallel, delayed
+def eval_cost(theta_chunk):
+    # Submit batch of circuit evaluations via QPU API (async)
+    results = qpu.submit_batch(theta_chunk)
+    return np.mean(results)
+
+grad_estimate = Parallel(n_jobs=32)(
+    delayed(eval_cost)(theta[i:i+batch]) for i in range(0, len(theta), batch)
+)
+```
+
+This pattern yields **linear speed‑up** up to the QPU API rate limit, which is typically the bottleneck.  
+
+*Reference*: Endo et al., *“Hybrid quantum‑classical computing: A survey”* [6].
+
+---
+
+## 5. Benchmarking & Performance Metrics  
+
+| Metric | Definition | Typical Target (NISQ) |
+|--------|------------|----------------------|
+| **Circuit depth** $d$ | Number of sequential layers (including SWAPs) | $d \le 100$ (hardware‑dependent) |
+| **Number of shots** $S$ | Samples per expectation value | $S = 8192$–$65536$ |
+| **Wall‑clock time** $T$ | Total optimisation time (CPU + QPU latency) | $T \le 2\,$h for VQE on $H_2$ |
+| **Fidelity** $F$ | $\langle\psi_{\text{ideal}}|\rho_{\text{exp}}|\psi_{\text{ideal}}\rangle$ | $F \ge 0.90$ (post‑error mitigation) |
+| **Quantum‑to‑classical speed‑up** $\xi$ | Ratio of classical runtime / quantum‑enhanced runtime (including QPU wait) | $\xi\approx1.2$–$2$ for synthetic QKE on 4‑qubit circuits |
+
+**Error mitigation** (zero‑noise extrapolation, Clifford data regression) should be applied when $p_{\text{gate}} > 10^{-3}$, as shown in recent IBM experiments [8].
+
+---
+
+## 6. Practical Lab Session (Week 13)  
+
+| Step | Task | Expected Outcome |
+|------|------|-------------------|
+| **6.1** | Write a **parameter‑shift gradient** function for a 3‑qubit VQC in Qiskit. | Verified gradient with finite‑difference test (error $<10^{-4}$). |
+| **6.2** | Implement a **quantum kernel estimator** for the *iris* dataset (binary class). Use angle encoding with 4 qubits. | Kernel matrix $K$ with condition number $<10$; SVM test accuracy $\approx 0.92$ on classical baseline. |
+| **6.3** | Deploy the VQC training loop on a **SLURM‑managed HPC node** using the script from §4.1. | Log file shows 500 optimisation steps, total wall‑time ≈ 1.8 h. |
+| **6.4** | Apply **zero‑noise extrapolation** by scaling gate durations (backend `AerSimulator` with noise model). | Fidelity improvement from $0.84\to0.91$ for the H₂ ground‑state energy estimate. |
+
+All lab notebooks are stored under `~/workspace/qml_lab/` and will be submitted via the course's GitHub classroom.
+
+---
+
+## 7. Critical Discussion: When Does QML Actually Help?  
+
+1. **Data Access Model** – Quantum kernels require *quantum RAM* (QRAM) or efficient state‑preparation; without it, classical preprocessing dominates.  
+2. **Noise Sensitivity** – Shot noise and gate errors inflate variance of kernel entries, often negating any theoretical advantage.  
+3. **Problem Structure** – QML shines for **high‑dimensional linear algebra** (e.g. solving sparse linear systems via HHL) and **non‑convex landscapes** where quantum interference can explore globally.  
+
+Hence, a **rigorous benchmarking suite** (including classical baselines) is mandatory before claiming advantage.
+
+---
+
+## 8. References  
+
+1. Biamonte, J. et al., “Quantum Machine Learning,” *Nature* **549**, 195‑202 (2017). DOI:10.1038/nature23474. URL: https://doi.org/10.1038/nature23474  
+2. Harrow, A. W., Hassidim, A., & Lloyd, S., “Quantum Algorithm for Linear Systems of Equations,” *Phys. Rev. Lett.* **103**, 150502 (2009). URL: https://arxiv.org/abs/0811.3171  
+3. Peruzzo, A. et al., “A Variational Eigenvalue Solver on a Photonic Quantum Processor,” *Nat. Commun.* **5**, 4213 (2014). URL: https://doi.org/10.1038/ncomms5213  
+4. Havlíček, V. et al., “Supervised Learning with Quantum‑Enhanced Feature Spaces,” *Nature* **567**, 209‑212 (2019). URL: https://doi.org/10.1038/s41586-019-0980-2  
+5. Stokes, J. et al., “Quantum Natural Gradient,” *arXiv:2003.13045* (2020). URL: https://arxiv.org/abs/2003.13045  
+6. Endo, S. et al., “Hybrid Quantum‑Classical Computing for Accelerated Quantum Simulations,” *PRX Quantum* **2**, 030200 (2021). URL: https://doi.org/10.1103/PRXQuantum.2.030200  
+7. Mitarai, K. et al., “Quantum Circuit Learning,” *Phys. Rev. A* **98**, 032309 (2018). URL: https://arxiv.org/abs/1803.00773  
+8. Kandala, A. et al., “Error Mitigation Extends the Computational Reach of a Noisy Quantum Processor,” *Nature* **567**, 491‑495 (2019). URL: https://doi.org/10.1038/s41586-019-1045-x  
+
+---
+
+### End of Transcript  
+
+*Prepared for the *Quantum Computing for Scientists* graduate course, Module 5 (Quantum Machine Learning & HPC Integration).*
